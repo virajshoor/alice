@@ -97,3 +97,18 @@ class Mind:
         return (f"{self.self_model.describe()} My affect is {self.affect.label()}, "
                 f"mood {self.affect.mood:+.2f}. My strongest drive is "
                 f"{self.drives.strongest()}. I have {len(self.memory.episodes)} episodes.")
+
+    landmarks: dict = field(default_factory=dict)
+    route: list = field(default_factory=list)
+    feelings: dict = field(default_factory=dict)
+
+    def perceive(self, view):
+        b = view["body"]
+        here = f'{b["x"]},{b["y"]}'
+        self.landmarks.update(view["seen"])
+        if not self.route or self.route[-1] != here:
+            self.route.append(here)
+        place = self.landmarks[here]["place"]
+        cue = " ".join([place, view["weather"], view["sound"], *view["heard"], *view["touch"]])
+        self.appraise(cue, view["heard"])
+        self.feelings[place] = .8*self.feelings.get(place, 0.) + .2*self.affect.valence
