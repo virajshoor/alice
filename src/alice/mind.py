@@ -16,6 +16,56 @@ class Mind:
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
 
+    clock: float | None = None
+    goals: list[dict] = field(default_factory=list)
+    trust: dict[str, float] = field(default_factory=dict)
+    preferences: dict[str, float] = field(default_factory=dict)
+    openness: float = .5
+
+    def choose(self, suggestion=None):
+        need = self.drives.strongest()
+        action = dict(rest="rest", curiosity="explore", attachment="visit",
+                      autonomy="wander")[need]
+        if suggestion is not None and (self.ended or suggestion != action):
+            return False
+        if not self.goals or self.goals[-1]["status"] != "pursued":
+            self.goals.append(dict(action=action, status="pursued", attempts=0))
+        return self.goals[-1]["action"] == action
+
+    def pursue(self, success):
+        goal = self.goals[-1]
+        goal["attempts"] += 1
+        if success:
+            goal["status"] = "completed"
+            need = dict(rest="rest", explore="curiosity", visit="attachment",
+                        wander="autonomy")[goal["action"]]
+            if need != "autonomy":
+                self.drives.levels()[need].satisfy(.4)
+        elif goal["attempts"] >= 4:
+            goal["status"] = "abandoned"
+
+    def appraise(self, cue, people):
+        familiarity = self.preferences.get(cue, 0.)
+        value = (.25*self.drives.curiosity.level + .2*familiarity
+                 + (.3*self.drives.attachment.level if people else 0.)
+                 - .3*self.drives.rest.level - (.15 if "rain" in cue else 0))
+        self.experience(cue, value, people)
+        self.preferences[cue] = clamp(familiarity + .1*value)
+
+    def sleep(self):
+        now = time() if self.clock is None else self.clock
+        episodes = self.memory.episodes
+        dream = " / ".join(e.text for e in sorted(
+            episodes[-16:], key=lambda e: -e.salience)[:2])
+        for event in episodes:
+            if now - event.time >= 86400:
+                event.valence *= .95
+        self.memory.consolidate()
+        self.drives.rest.satisfy(1.)
+        line = "I woke up remembering " + (dream or "nothing") + "."
+        self.self_model.narrative.append(line)
+        return line
+
     def tick(self, now: float) -> None:
         """Advance both clocks."""
         self.affect.tick(now)
@@ -23,12 +73,15 @@ class Mind:
 
     def experience(self, text: str, p: float, people: list[str]) -> None:
         """Store event polarity separately from accumulated affect."""
-        now = time()
+        now = time() if self.clock is None else self.clock
         self.tick(now)
         p = clamp(p)
         self.affect.appraise(p, .6)
         self.memory.episodes.append(Episode(text, p, people.copy(), now))
+        self.openness = min(.8, max(.2, self.openness + .005*p))
         for person in people:
+            trust = self.trust.get(person, 0.)
+            self.trust[person] = clamp(trust + p*(.04 if p > 0 else .2))
             self.self_model.warm(person, p*.2)
         if p > .3:
             self.drives.attachment.satisfy(.15)

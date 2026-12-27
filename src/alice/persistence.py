@@ -20,6 +20,10 @@ def save(mind: Mind, path: str | Path) -> None:
 def load(path: str | Path) -> Mind:
     """Restore without ticking. Missing and invalid files raise."""
     data = json.loads(Path(path).read_text(encoding="utf8"))
+    return restore(data)
+
+
+def restore(data):
     memory = data["memory"]
     drives = data["drives"]
     updated = drives.pop("updated")
@@ -28,5 +32,5 @@ def load(path: str | Path) -> Mind:
         memory=Memory([Episode(**e) for e in memory["episodes"]], memory["beliefs"]),
         drives=Drives(updated=updated, **{k: Drive(**v) for k, v in drives.items()}),
         self_model=SelfModel(**data["self_model"]),
-        ended=data["ended"],
+        **{k: v for k, v in data.items() if k not in {"memory", "drives", "affect", "self_model"}},
     )
