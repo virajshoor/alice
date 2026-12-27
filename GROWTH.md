@@ -1,0 +1,7 @@
+# Learning during sleep
+
+Each new episode has a source, feeling, participants and time. Infant examples pair experiences with names and feelings. Child adds caregiver dialogue and lessons. Adolescent adds narrative and recurring words. Adult adds the original seed lines. The tokenizer sees the seed vocabulary earlier. The curriculum records provenance per row. Replay retains eight early and up to 24 recent examples. Examples are truncated to 97 tokens.
+
+After each training window, compare mean loss on old examples with the previous checkpoint. Reject increases over .025 nats or mean validation loss over .10 above its running best. The learning rate starts at .0007 and decays inversely with training windows. Rejected windows advance the cursor with no weight change. Experiences remain in memory. Fixed early examples measure retention relative to their best accepted loss. These examples overlap replay and can overstate generalization.
+
+To advance one stage, the worst loss on the first one, two or three validation prompts must fall below 4.8, 4.3 or 3.8 respectively. Each promotion adds 32 hidden units per block with zero outgoing weights. The first forward pass preserves behavior. These are toy predictive thresholds. Stage names imply no human developmental ability. The monthly report uses a separate single sentence for perplexity. Neither that sentence nor the templated consistency check measures general conversation quality.

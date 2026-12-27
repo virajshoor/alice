@@ -42,7 +42,7 @@ def score(model, rows):
     return sum(model.loss(r) for r in rows)/len(rows)
 
 
-def rehearse(model, fresh, old, tolerance=.025, replay=True):
+def rehearse(model, fresh, old, tolerance=.025, replay=True, lr=.0007):
     before = score(model, old)
     checkpoint = model.snapshot()
     mixed = []
@@ -50,7 +50,7 @@ def rehearse(model, fresh, old, tolerance=.025, replay=True):
         mixed.append(row)
         if replay:
             mixed.append(old[i%len(old)])
-    train(model, mixed, len(mixed), lr=.0007)
+    train(model, mixed, len(mixed), lr=lr)
     delta = score(model, old)-before
     if not math.isfinite(delta) or delta > tolerance:
         return Model.restore(checkpoint), delta, True
@@ -79,9 +79,22 @@ def learn(mind, state):
 
     old = state["replay"] or examples[:8]
     fresh = encode(examples)
-    model, delta, rollback = rehearse(model, fresh, encode(old))
+    # Track a fixed cohort independently from the rolling replay score.
+    state.setdefault("anchor", examples[:8])
+    anchor = encode(state["anchor"])
+    prior = model.snapshot()
+    rate = .0007/(1+len(state["history"]))
+    model, delta, rollback = rehearse(model, fresh, encode(old), lr=rate)
+    probes = [model.loss(tok.encode(p)) for p in PROBES]
+    validation = sum(probes)/len(probes)
+    if validation > state.get("best", math.inf)+.10:
+        model = Model.restore(prior)
+        rollback = True
     if not rollback:
-        state["cursor"] = len(mind.memory.episodes)
+        state["best"] = min(validation, state.get("best", math.inf))
+    # Rejected windows are logged and skipped rather than retried indefinitely.
+    state["cursor"] = len(mind.memory.episodes)
+    if not rollback:
         pool = state["replay"] + examples
         state["replay"] = pool[:8] + pool[8:][-24:]
     probes = [model.loss(tok.encode(p)) for p in PROBES]
@@ -89,8 +102,12 @@ def learn(mind, state):
         expand(model)
         state["stage"] += 1
         state["milestones"].append([len(state["history"])+1, STAGES[stage+1]])
+    retained = score(model, anchor)
+    state["anchor_best"] = min(retained, state.get("anchor_best", math.inf))
     state["history"].append(dict(stage=STAGES[state["stage"]], probes=probes,
-                                 perplexity=math.exp(sum(probes)/len(probes)),
-                                 forgetting=delta, rollback=rollback,
+                                 perplexity=math.exp(model.loss(tok.encode(
+                                     "I heard a bell near the workshop."))),
+                                 forgetting=retained-state["anchor_best"],
+                                 replay_delta=delta, rollback=rollback,
                                  params=model.config.count()))
     state["model"] = model.snapshot()

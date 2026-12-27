@@ -19,7 +19,10 @@ class Life:
     def __post_init__(self):
         m = self.mind
         if m.clock is None:
-            m.clock = m.affect.updated = m.drives.updated = self.world.hour*3600
+            if m.memory.episodes or m.ended:
+                m.clock = max(m.affect.updated, m.drives.updated)
+            else:
+                m.clock = m.affect.updated = m.drives.updated = self.world.hour*3600
 
     def look(self):
         view = observe(self.body, self.world)
@@ -88,6 +91,11 @@ def decide(view, mind, goal):
     dx, dy = DIRECTIONS[b["facing"]]
     ahead = f'{b["x"]+dx},{b["y"]+dy}'
     if ahead not in view["seen"]:
+        return "turn"
+    # Prefer an unseen right-hand path over a familiar stretch.
+    right = f'{b["x"]-dy},{b["y"]+dx}'
+    if (goal == "explore" and mind.openness >= .5 and ahead in mind.route
+            and right in mind.landmarks and right not in mind.route):
         return "turn"
     if goal == "visit" and any(t["person"] for t in view["seen"].values()):
         if not view["seen"][ahead]["person"] and not view["heard"]:

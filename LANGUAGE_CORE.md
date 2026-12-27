@@ -1,0 +1,7 @@
+# Local speech experiment
+
+With `--core slm`, the first training sleep fits byte BPE on local memories, narrative and three original lines. The tokenizer then stays fixed. Mock handles pre-training speech and unavailable NumPy. Conversation intercepts closure and pressure before calling either core.
+
+The decoder uses learned positions, single-head masked self-attention, tanh feed-forward layers, residual connections and untied output weights. NumPy computes manual backpropagation through all weights with next-token cross entropy and Adam. Optimizer moments restart each sleep. JSON checkpoints contain weights, configuration and merge order. The affect and strongest-need header is templated. The escaped continuation samples from a prompt containing message, recalled text, a value, affect and need. Samples can be incoherent and can repeat private input. No model output executes actions.
+
+Parameter count is d × (2V + context + layers × (4d + 2h)). Tiny starts at 12,800 parameters with 288 tokens. The alice-7b target in model.py counts 6,981,419,008. Only the tiny model has been trained here. Real 7B training would need a rights-cleared corpus on the order of trillions of tokens, GPU-months and separate distributed training infrastructure. This CPU reference lacks normalization, efficient attention, mixed precision and sharding. Do not instantiate the large configuration on a laptop.

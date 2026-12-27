@@ -26,3 +26,16 @@ class Village(unittest.TestCase):
         with TemporaryDirectory() as d:
             life.save(d+"/save")
             self.assertEqual(life, Life.load(d+"/save"))
+
+    def test_hearing_and_darkness(self):
+        life = Life()
+        life.world.hour = 0
+        life.body.x = 1
+        view = life.look()
+        self.assertIn("Mira", view["heard"])
+        self.assertNotIn("0,0", view["seen"])
+        life.body.x = 0
+        self.assertNotIn("2,0", life.look()["seen"])
+        life.body.energy = 0
+        self.assertFalse(life.step("walk")[1])
+        self.assertEqual(life.body.x, 0)
