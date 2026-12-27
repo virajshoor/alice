@@ -98,6 +98,7 @@ class Mind:
                 f"mood {self.affect.mood:+.2f}. My strongest drive is "
                 f"{self.drives.strongest()}. I have {len(self.memory.episodes)} episodes.")
 
+    last_view: dict = field(default_factory=dict)
     landmarks: dict = field(default_factory=dict)
     route: list = field(default_factory=list)
     feelings: dict = field(default_factory=dict)
@@ -110,5 +111,11 @@ class Mind:
             self.route.append(here)
         place = self.landmarks[here]["place"]
         cue = " ".join([place, view["weather"], view["sound"], *view["heard"], *view["touch"]])
+        if self.last_view == view:
+            return
+        self.last_view = view
         self.appraise(cue, view["heard"])
+        for name in view["heard"]:
+            self.preferences[name] = clamp(.9*self.preferences.get(name, 0.)
+                                           + .1*self.affect.valence)
         self.feelings[place] = .8*self.feelings.get(place, 0.) + .2*self.affect.valence

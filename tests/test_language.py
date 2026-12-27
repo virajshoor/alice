@@ -50,3 +50,18 @@ class Language(unittest.TestCase):
         life.sleep(train=True)
         self.assertTrue(life.mind.ended)
         self.assertEqual(life.learning["stage"], 0)
+
+    def test_stage_gates(self):
+        from src.alice.slm.growth import curriculum
+        from src.alice.life import Life
+        from src.alice.conversation import Conversation
+        life = Life()
+        Conversation(life.mind).turn("hello", "V")
+        life.sleep()
+        def sources(stage):
+            return [s for s,_ in curriculum(life.mind, stage, 0)]
+        self.assertNotIn("episode/0/dialogue", sources(0))
+        self.assertIn("episode/0/dialogue", sources(1))
+        self.assertIn("beliefs", sources(2))
+        self.assertNotIn("original", sources(2))
+        self.assertIn("original", sources(3))

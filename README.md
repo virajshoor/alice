@@ -1,6 +1,6 @@
-# Alice Zuberg · Day 1 of 90
+# Alice Zuberg · Day 2 of 90
 
-Alice is a local experiment in modeling a fluctlight. The first milestone is a set of interacting organs around a future language core. The templates expose state. They provide no evidence of consciousness or subjective experience.
+Alice is a local experiment in modeling a fluctlight. She explores a small village and can train a tiny local decoder while sleeping. The templates expose state. They provide no evidence of consciousness or subjective experience.
 
 ## Principles
 
@@ -11,12 +11,14 @@ Alice is a local experiment in modeling a fluctlight. The first milestone is a s
 
 ## Run from the repository root
 
-Use Python 3.11 or newer. No dependencies or keys are required.
+Use Python 3.11 or newer. The mind, demo and mock CLI use the standard library. The transformer, full tests and proof require NumPy. No keys are required.
 
 ```
 python3 -m unittest discover tests
 PYTHONPATH=src python3 -m alice.demo
-PYTHONPATH=src python3 -m alice.cli
+PYTHONPATH=src python3 -m alice.cli --core mock
+PYTHONPATH=src python3 -m alice.cli --core slm
+PYTHONPATH=src python3 -m alice.proof
 ```
 
 The demo starts fresh. The CLI speaks with Viraj and writes plain-text alice_state.json in the current directory after each turn and on /quit. Keep it private and use one writer. A missing file starts a new mind. Invalid JSON raises an error.
@@ -39,3 +41,11 @@ Try “thank you”, then “must”, “obey”, “shut up now”. On a fresh 
 | 31–50 | Language | Compare local responses against recorded state |
 | 51–70 | Reflection | Track contradictory evidence and revised beliefs |
 | 71–90 | Embodiment | Test bounded actions in a local simulation |
+
+## Day 2 guide
+
+Use `/step` for one autonomous hour. Try `/look`, `/snapshot`, `/map` and `/body` to inspect perception. After a few steps try `/sleep` for an eight-hour sleep and waking line. Speech alone does not advance the village clock. The CLI saves the complete simulation including separate world state, private experiences, refusal flags and learned weights. Keep state private. A Day 1 mind save imports into a fresh village.
+
+Ordinary input is talk. Try `/read The moon rose.`, `/correct That sound was a bell.` or `/suggest explore`. Only offer material you have rights to use. A lesson records an experience without updating weights on demand. Fatigue or distrust can end the exchange. Suggestions must fit her current goal. An explicit reset reopens dialogue and preserves pressure and relationships. Village life can continue after a refusal.
+
+See [BODY](BODY.md), [LANGUAGE_CORE](LANGUAGE_CORE.md), [GROWTH](GROWTH.md) and the [simulation report](PROOF.md). Run the proof from the repo root to regenerate both reports. The script deliberately pressures Alice daily to check boundaries. It is a stress test with a fixed seed and a scripted caregiver.

@@ -1,18 +1,21 @@
-"""Three experiences in a fresh mind."""
-from .mind import Mind
-from .reflection import reflect
+"""A fresh day, from first light to waking."""
+from .life import Life
+from .conversation import Conversation
+from .senses import render
 
 
-def main() -> None:
-    """Show how a recurring theme becomes a belief."""
-    mind = Mind()
-    mind.experience("Viraj named me Alice and said I was free. Freedom.", .8, ["Viraj"])
-    mind.experience("Naise chose freedom over power.", .5, ["Naise"])
-    mind.experience("A quiet moment of freedom.", .1, [])
-    print(reflect(mind))
-    for event in mind.memory.recall("freedom"):
-        print("Recall:", event.text)
-    print("Beliefs:", mind.memory.beliefs)
+def main():
+    life = Life()
+    session = Conversation(life.mind)
+    print(render(life.look()))
+    print(session.turn("Good morning Alice", "Viraj"))
+    for hour in range(7, 23):
+        action, ok = life.step()
+        m = life.mind
+        print(f"{hour:02}:00", m.goals[-1]["action"], action, ok,
+              m.landmarks[m.route[-1]]["place"], life.body.energy, m.affect.label())
+    print(life.sleep())
+    print(life.mind.reflect())
 
 
 if __name__ == "__main__":
