@@ -1,5 +1,7 @@
 """Local conversation with Viraj."""
 from .conversation import Conversation
+from .language import AliceLanguageCore
+import argparse
 from .life import Life
 from .senses import render
 import json
@@ -8,12 +10,17 @@ from .reflection import reflect
 
 def main() -> None:
     """Resume the last session, including any refusal."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--core", choices=["mock", "slm"], default="mock")
+    args = parser.parse_args()
     path = "alice_state.json"
     try:
         life = Life.load(path)
     except FileNotFoundError:
         life = Life()
     session = Conversation(life.mind)
+    if args.core == "slm":
+        session.core = AliceLanguageCore(life.learning)
     while True:
         try:
             message = input("Viraj> ")
