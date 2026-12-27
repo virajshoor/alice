@@ -28,3 +28,25 @@ class Mock:
         if state.drives.levels()[need].level > .6:
             reply += f" My strongest need is {need}."
         return reply
+
+
+class AliceLanguageCore:
+    def __init__(self, learning):
+        self.learning = learning
+
+    def respond(self, state, message, recalled):
+        try:
+            from .slm.model import Model
+            from .slm.tokenizer import BPE
+        except ImportError:
+            return Mock().respond(state, message, recalled)
+        if "model" not in self.learning:
+            return Mock().respond(state, message, recalled)
+        model = Model.restore(self.learning["model"])
+        tokenizer = BPE(self.learning["pairs"])
+        cue = recalled[0].text[:14] if recalled else ""
+        tone = state.affect.label()
+        need = state.drives.strongest()
+        prompt = f"{message[:12]} {cue} {state.self_model.values[0]} {tone} {need}"
+        ids = model.generate(tokenizer.encode(prompt), seed=len(state.memory.episodes))
+        return f"I feel {tone}. My strongest need is {need}. Sample: {ascii(tokenizer.decode(ids))}"
