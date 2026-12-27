@@ -17,6 +17,8 @@ class Episode:
     valence: float
     people: list[str]
     time: float = field(default_factory=clock)
+    source: str = "experience"
+    feeling: str = "unknown"
 
     @property
     def salience(self) -> float:

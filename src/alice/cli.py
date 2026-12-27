@@ -38,11 +38,16 @@ def main() -> None:
         elif message == "/map":
             print(life.mind.landmarks, life.mind.feelings)
         elif message == "/sleep":
-            print(life.sleep())
+            print(life.sleep(train=args.core == "slm"))
         elif message == "/step":
             print(life.step())
         elif message == "/state":
             print(reflect(session.mind), "Ended:", session.mind.ended)
+        elif message.startswith(("/read ", "/correct ")):
+            kind, text = message.split(" ", 1)
+            print(session.lesson(kind[1:], text))
+        elif message.startswith("/suggest "):
+            print("Yes" if life.mind.choose(message[9:]) else "No")
         elif message == "/reset":
             session.reset()
         else:

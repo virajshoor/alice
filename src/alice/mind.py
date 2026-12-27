@@ -77,7 +77,7 @@ class Mind:
         self.tick(now)
         p = clamp(p)
         self.affect.appraise(p, .6)
-        self.memory.episodes.append(Episode(text, p, people.copy(), now))
+        self.memory.episodes.append(Episode(text, p, people.copy(), now, feeling=self.affect.label()))
         self.openness = min(.8, max(.2, self.openness + .005*p))
         for person in people:
             trust = self.trust.get(person, 0.)
