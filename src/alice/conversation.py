@@ -28,7 +28,7 @@ class Conversation:
             return "I already said no. This conversation is over."
         tokens = words(message)
         score = len(tokens & POSITIVE) - len(tokens & NEGATIVE)
-        recalled = mind.memory.recall(message)
+        recalled = mind.memory.recall(message, now=mind.clock)
         mind.experience(message, .8 * score, [speaker])
         if tokens & COMMAND:
             mind.drives.overridden()

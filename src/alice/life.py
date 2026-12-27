@@ -1,0 +1,88 @@
+"""Simulation boundary. Only observations and action feedback enter the mind."""
+import json
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+from .body import Body, DIRECTIONS
+from .world import World
+from .senses import observe
+from .mind import Mind
+from .persistence import restore
+
+
+@dataclass
+class Life:
+    world: World = field(default_factory=World)
+    body: Body = field(default_factory=Body)
+    mind: Mind = field(default_factory=Mind)
+    learning: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        m = self.mind
+        if m.clock is None:
+            m.clock = m.affect.updated = m.drives.updated = self.world.hour*3600
+
+    def look(self):
+        view = observe(self.body, self.world)
+        self.mind.perceive(view)
+        return view
+
+    def step(self, action=None):
+        m, b = self.mind, self.body
+        view = self.look()
+        m.choose()
+        goal = m.goals[-1]["action"]
+        if action is None:
+            action = decide(view, m, goal)
+        ok = b.act(action, self.world)
+        self.advance(1)
+        if not ok:
+            m.experience("failed " + action, -.3, [])
+        else:
+            m.experience(action, .05, [])
+            if action == "rest":
+                m.drives.rest.satisfy(.6)
+        after = self.look()
+        achieved = {"visit": bool(after["heard"]), "rest": action == "rest",
+                    "wander": action == "walk", "explore": action in ("walk", "pick")}
+        m.pursue(ok and achieved[goal])
+        return action, ok
+
+    def advance(self, hours):
+        self.world.hour += hours
+        self.mind.clock += hours*3600
+        self.mind.tick(self.mind.clock)
+
+    def sleep(self):
+        self.advance(8)
+        self.body.energy = 16
+        return self.mind.sleep()
+
+    def save(self, path):
+        target = Path(path)
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(json.dumps(asdict(self), allow_nan=False))
+        tmp.replace(target)
+
+    @classmethod
+    def load(cls, path):
+        data = json.loads(Path(path).read_text())
+        if "world" not in data:
+            return cls(mind=restore(data))
+        return cls(World(**data["world"]), Body(**data["body"]),
+                   restore(data["mind"]), data["learning"])
+
+
+def decide(view, mind, goal):
+    b = view["body"]
+    if b["energy"] < 2 or goal == "rest":
+        return "rest"
+    if view["touch"] and goal == "explore":
+        return "pick"
+    dx, dy = DIRECTIONS[b["facing"]]
+    ahead = f'{b["x"]+dx},{b["y"]+dy}'
+    if ahead not in view["seen"]:
+        return "turn"
+    if goal == "visit" and any(t["person"] for t in view["seen"].values()):
+        if not view["seen"][ahead]["person"] and not view["heard"]:
+            return "turn"
+    return "walk"
