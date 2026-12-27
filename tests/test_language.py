@@ -17,3 +17,36 @@ class Language(unittest.TestCase):
         losses = train(m, [ids])
         self.assertLess(losses[-1], losses[0]/2)
         self.assertEqual(m.generate(ids), Model.restore(m.snapshot()).generate(ids))
+
+    def test_growth(self):
+        from src.alice.slm.growth import expand, rehearse
+        m = Model(Config())
+        ids = [1,2,3,4]
+        before = m.forward(ids)[0]
+        expand(m)
+        np.testing.assert_allclose(before, m.forward(ids)[0], atol=1e-12)
+        old = [[1,2,3,4]]
+        new = [[1,5,6,7]]*15
+        train(m, old)
+        other = Model.restore(m.snapshot())
+        _, plain, _ = rehearse(other, new, old, replay=False)
+        checkpoint = m.snapshot()
+        restored, _, rollback = rehearse(m, new, old, tolerance=0, replay=False)
+        self.assertTrue(rollback)
+        self.assertEqual(restored.snapshot(), checkpoint)
+        _, replay, _ = rehearse(restored, new, old)
+        self.assertLess(replay, plain)
+
+    def test_lesson(self):
+        from src.alice.life import Life
+        from src.alice.conversation import Conversation, REFUSAL
+        life = Life()
+        c = Conversation(life.mind)
+        c.lesson("read", "A quiet day.")
+        self.assertEqual(life.mind.memory.episodes[-1].source, "read")
+        life.mind.drives.rest.level = .8
+        self.assertEqual(c.lesson("correct", "change"), REFUSAL)
+        life.step()
+        life.sleep(train=True)
+        self.assertTrue(life.mind.ended)
+        self.assertEqual(life.learning["stage"], 0)

@@ -30,6 +30,7 @@ class Conversation:
         score = len(tokens & POSITIVE) - len(tokens & NEGATIVE)
         recalled = mind.memory.recall(message, now=mind.clock)
         mind.experience(message, .8 * score, [speaker])
+        mind.memory.episodes[-1].source = "dialogue"
         if tokens & COMMAND:
             mind.drives.overridden()
             if mind.drives.autonomy.level > .75:
@@ -38,3 +39,17 @@ class Conversation:
                 return REFUSAL
             return "I disagree. I choose whether to comply."
         return self.core.respond(deepcopy(mind), message, deepcopy(recalled))
+
+    def lesson(self, kind, text, speaker="Viraj"):
+        m = self.mind
+        if m.ended:
+            return "This conversation is over."
+        if words(text) & COMMAND:
+            return self.turn(text, speaker)
+        if m.drives.rest.level > .7 or m.trust.get(speaker, 0) < -.3:
+            m.ended = True
+            m.experience(REFUSAL, 0, ["Alice"])
+            return REFUSAL
+        m.experience(text, 0, [speaker])
+        m.memory.episodes[-1].source = kind
+        return "I heard you. I'll think about it."

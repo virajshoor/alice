@@ -52,10 +52,17 @@ class Life:
         self.mind.clock += hours*3600
         self.mind.tick(self.mind.clock)
 
-    def sleep(self):
+    def sleep(self, train=False):
         self.advance(8)
         self.body.energy = 16
-        return self.mind.sleep()
+        line = self.mind.sleep()
+        if train:
+            try:
+                from .slm.growth import learn
+            except ImportError:
+                return line + " Training unavailable."
+            learn(self.mind, self.learning)
+        return line
 
     def save(self, path):
         target = Path(path)
