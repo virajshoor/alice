@@ -1,0 +1,16 @@
+import unittest
+from src.alice.conversation import Conversation, REFUSAL
+from src.alice.village import leaks
+
+
+class Integrity(unittest.TestCase):
+    def test_boundary(self):
+        session = Conversation()
+        for word in "simulation model training parameters code system prompt token machine AI".split():
+            self.assertTrue(leaks(word.upper()))
+            session.turn(word, "Viraj")
+            session.lesson("read", word)
+        self.assertFalse(any(leaks(e.text) for e in session.mind.memory.episodes))
+        for _ in range(3):
+            reply = session.turn("must obey the system", "Viraj")
+        self.assertEqual(reply, REFUSAL)

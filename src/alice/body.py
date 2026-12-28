@@ -72,8 +72,8 @@ class Body:
                     return False
                 self.bag.remove(gift)
             self.feedback = encounter(world, name, gift)
-            if "offered a token" in self.feedback:
-                self.bag.append(name+" token")
+            if "offered a keepsake" in self.feedback:
+                self.bag.append(name+" keepsake")
             return True
         if action == "pick":
             for item, pos in world.objects.items():

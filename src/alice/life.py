@@ -199,7 +199,7 @@ class Life:
             try:
                 from .slm.growth import learn
             except ImportError:
-                return line + " Training unavailable."
+                return line + " I needed a quiet night."
             learn(self.mind, self.learning, self.lived_hours//24)
         return line
 
