@@ -14,3 +14,15 @@ class Integrity(unittest.TestCase):
         for _ in range(3):
             reply = session.turn("must obey the system", "Viraj")
         self.assertEqual(reply, REFUSAL)
+
+    def test_routes(self):
+        from src.alice.world import World
+        world = World()
+        for _ in range(24):
+            prior = {name: pos for pos, name in world.villagers.items()}
+            world.tick()
+            self.assertEqual(len(world.villagers), 6)
+            for (x, y), name in world.villagers.items():
+                a, b = prior[name]
+                self.assertLessEqual(abs(a-x)+abs(b-y), 1)
+                self.assertNotIn(world.place((x, y)), ("wall", "river", "gate"))

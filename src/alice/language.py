@@ -14,6 +14,9 @@ class LanguageCore(Protocol):
 def grounded(state, message):
     """Short factual templates, using only observations available to the mind."""
     query = message.lower().strip().rstrip("?.!")
+    if query == "what happened before i was born":
+        from .world import HISTORY
+        return HISTORY
     if query in ("who are you", "what is your name"):
         return "I'm Alice Zuberg."
     if query == "where are you":
