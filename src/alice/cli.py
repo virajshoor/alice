@@ -37,6 +37,9 @@ def main() -> None:
             print(life.body.sense())
         elif message == "/map":
             print(life.mind.landmarks, life.mind.feelings)
+        elif message == "/dream":
+            print("Conversation closed." if session.mind.ended else
+                  session.mind.dream or "No dream recorded.")
         elif message == "/sleep":
             print(life.sleep(train=args.core == "slm"))
         elif message == "/step":

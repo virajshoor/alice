@@ -62,3 +62,42 @@ class Village(unittest.TestCase):
             encounter(world, "Jun", "cup")
         self.assertIn("confided", encounter(world, "Jun"))
         self.assertTrue(r["shared"] and r["sent"])
+
+
+class Interior(unittest.TestCase):
+    def test_history(self):
+        life = Life()
+        m = life.mind
+        m.revise("gate", False)
+        m.revise("gate", True)
+        self.assertEqual(m.revisions[-1]["before"], False)
+        self.assertEqual(m.revisions[-1]["after"], True)
+        life.body.facing = 2
+        life.look()
+        for _ in range(10):
+            life.step("rest")
+        self.assertGreater(m.boredom, .6)
+        life.world.objects["visitor"] = [0, 0]
+        life.look()
+        self.assertEqual(m.boredom, 0.)
+        m.experience("the lake", .95, [])
+        m.experience("the stars", .9, [])
+        line = life.sleep()
+        self.assertIn("the lake", line)
+        self.assertIn("the stars", line)
+        self.assertGreater(m.favourites()["place"]["count"], 0)
+
+    def test_private_restart(self):
+        from tempfile import TemporaryDirectory
+        life = Life()
+        for _ in range(55):
+            life.step()
+        life.sleep()
+        life.mind.ended = True
+        with TemporaryDirectory() as d:
+            life.save(d+"/state")
+            copy = Life.load(d+"/state")
+        self.assertEqual(life, copy)
+        self.assertTrue(copy.mind.ended)
+        self.assertEqual(life.step(), copy.step())
+        self.assertEqual(life, copy)

@@ -42,6 +42,7 @@ class Life:
 
     def step(self, action=None):
         m, b = self.mind, self.body
+        previous = len(m.landmarks) + len(m.discoveries)
         view = self.look()
         m.choose()
         goal = m.goals[-1]["action"]
@@ -62,8 +63,14 @@ class Life:
                 conflict = "disagreed" in b.feedback
                 if action == "talk":
                     m.contacts[person] = [m.clock, conflict]
-                m.experience(person+" said "+b.feedback, -.55 if conflict else .25, [person])
+                value = -.55 if conflict else .25
+                m.experience(person+" said "+b.feedback, value, [person])
+                m.rate("person", person, value)
+                if action == "give":
+                    gift = b.feedback.split(" ", 1)[1].split("#")[0]
+                    m.rate("object", gift, .45 if b.feedback.startswith("liked") else .1)
             elif action == "read":
+                m.rate("object", b.studied[-1], .2)
                 clue = {"book": "A moon seal fits the eastern gate.",
                         "scroll": "The shrine opens with both moon verses in adolescence."}
                 m.experience(clue[b.studied[-1]], .2, [])
@@ -72,6 +79,9 @@ class Life:
             if action == "rest":
                 m.drives.rest.satisfy(.6)
         after = self.look()
+        if previous == len(m.landmarks) + len(m.discoveries):
+            m.boredom = min(1., m.boredom + .08)
+            m.drives.curiosity.frustrate(.1*m.boredom)
         achieved = {"visit": bool(after["heard"]), "rest": action == "rest",
                     "wander": action == "walk", "explore": action in ("walk", "pick")}
         m.pursue(ok and achieved[goal])
@@ -189,7 +199,7 @@ def decide(view, mind, goal, projects, stage):
             tile = mind.landmarks.get(key)
             heading = direction if first is None else first
             if tile is None:
-                choices.append((2, heading))
+                choices.append((-.5 if mind.boredom > .6 else 2, heading))
                 continue
             if tile["place"] in ("wall", "river"):
                 continue
