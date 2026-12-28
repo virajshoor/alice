@@ -9,6 +9,11 @@ PROFILES = {
 }
 
 
+def tier(trust):
+    return ("guarded" if trust < 0 else "neighbour" if trust < .25 else
+            "companion" if trust < .4 else "friend" if trust < .7 else "confidant")
+
+
 def encounter(world, name, gift=None):
     record = world.residents[name]
     trait, favourite, activity, secret = PROFILES[name]
@@ -58,6 +63,9 @@ def encounter(world, name, gift=None):
                 record["told"] = True
                 outcome.append("confided in me privately")
         talks.append([world.hour, "Alice", "; ".join(outcome)])
-    record["trust"] = max(-1., min(1., record["trust"] + gain))
+    trust = record["trust"]
+    if gain > 0:
+        gain *= min(1., (1.-trust)/.5)
+    record["trust"] = max(-1., trust + gain)
     record["mood"] = .5*record["mood"] + gain - (.18 if weather == "rain" else 0)
     return ", ".join(outcome)

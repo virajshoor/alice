@@ -45,6 +45,8 @@ class World:
                 del self.expiry[item]
         if self.hour % 24 != 8:
             return
+        for resident in self.residents.values():
+            resident["trust"] *= .975
         day = self.hour//24
         crop = {"spring": "bud", "summer": "berry", "autumn": "pear", "winter": "pine"}[self.season]
         for pos, name in self.villagers.items():

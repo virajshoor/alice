@@ -7,6 +7,7 @@ from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
+from .journey import Journey
 from .journal import reflect_week, weigh
 from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
@@ -22,6 +23,7 @@ class Life:
 
     projects: list = field(default_factory=list)
     lived_hours: int = 0
+    journey: Journey = field(default_factory=Journey)
 
     def __post_init__(self):
         m = self.mind
@@ -32,6 +34,8 @@ class Life:
                 m.clock = m.affect.updated = m.drives.updated = self.world.hour*3600
 
     def look(self):
+        if self.journey.itinerary:
+            return self.journey.view()
         view = observe(self.body, self.world)
         self.mind.perceive(view)
         for key, tile in view["seen"].items():
@@ -45,6 +49,15 @@ class Life:
 
     def step(self, action=None):
         m, b = self.mind, self.body
+        stage = self.learning.get("stage", 0)
+        if (action is None and not self.journey.itinerary and self.lived_hours % 24 == 0
+                and b.energy == 16):
+            self.journey.start(stage, self.world.place((b.x, b.y)) == "market",
+                               self.lived_hours//24+1)
+        if self.journey.itinerary:
+            result = self.journey.step(self) if action is None else ("wait", False)
+            self.advance(1)
+            return result
         previous = len(m.landmarks) + len(m.discoveries)
         view = self.look()
         m.choose()
@@ -55,7 +68,8 @@ class Life:
         stage = self.learning.get("stage", 0)
         intent = plan(m, view, self.projects)
         if action is None:
-            action = decide(view, m, goal, self.projects, stage, intent)
+            action = decide(view, m, goal, self.projects, stage, intent,
+                            stage == 3 and not self.journey.visits)
         if action in ("turn", "walk"):
             dx, dy = DIRECTIONS[b.facing]
             ahead = f"{b.x+dx},{b.y+dy}"
@@ -200,14 +214,17 @@ class Life:
         if "world" not in data:
             return cls(mind=restore(data))
         return cls(World(**data["world"]), Body(**data["body"]),
-                   restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0))
+                   restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0),
+                   Journey(**data.get("journey", {})))
 
 
-def decide(view, mind, goal, projects, stage, intent=None):
+def decide(view, mind, goal, projects, stage, intent=None, ferry=False):
     b = view["body"]
     if b["energy"] < 2 or goal == "rest":
         return "rest"
     here = f'{b["x"]},{b["y"]}'
+    if ferry and view["seen"][here]["place"] == "market":
+        return "rest"
     if view["touch"]:
         return "pick"
     pending = {(p["type"], p["target"]) for p in projects if not p["done"]}
@@ -253,6 +270,8 @@ def decide(view, mind, goal, projects, stage, intent=None):
                 continue
             if tile["place"] in ("wall", "river"):
                 continue
+            if ferry and tile["place"] == "market":
+                choices.append((-2, heading))
             if tile["place"] == "gate":
                 if ready:
                     choices.append((-1, heading))
