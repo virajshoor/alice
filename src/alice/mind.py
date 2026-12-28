@@ -15,6 +15,8 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    journal: list = field(default_factory=list)
+    questions: list = field(default_factory=list)
     models: dict = field(default_factory=dict)
     plans: dict = field(default_factory=dict)
     causes: list = field(default_factory=list)
@@ -156,6 +158,10 @@ class Mind:
                     witness(self.models, tile["person"], item, key)
                 if item not in self.discoveries:
                     self.discoveries.append(item)
+                    if self.drives.curiosity.level > .5:
+                        thing = item.split("#")[0]
+                        self.questions.append(dict(time=self.clock, item=item,
+                            question=f"Who brought the {thing} to the {tile['place']}?"))
                     novel = True
             if tile.get("work"):
                 self.revise("goods available at "+key, bool(tile["items"]))
