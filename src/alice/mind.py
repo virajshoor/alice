@@ -15,6 +15,9 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    strict: bool = False
+    courtesy: dict = field(default_factory=dict)
+    exchanges: list = field(default_factory=list)
     contacts: dict = field(default_factory=dict)
     checks: list = field(default_factory=list)
 

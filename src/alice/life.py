@@ -7,6 +7,7 @@ from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
+from .manners import choose, exchange
 from .persistence import restore
 
 
@@ -52,7 +53,17 @@ class Life:
         stage = self.learning.get("stage", 0)
         if action is None:
             action = decide(view, m, goal, self.projects, stage)
+        manner = None
+        if action == "talk" and person and b.energy:
+            context, manner = choose(m, person, tile["place"])
+            line, reply = exchange(m, self.world.residents[person], person, context, manner)
+            if manner == "decline":
+                action = "rest"
         ok = b.act(action, self.world, stage)
+        if ok and action == "talk":
+            b.feedback = f"{reply} I said {line} " + b.feedback
+            if m.strict:
+                b.feedback += " Caregiver: " + m.exchanges[-1]["guidance"]
         if ok:
             self.progress(action, here, person)
         self.advance(1)
@@ -60,7 +71,7 @@ class Life:
             m.experience("failed " + action, -.3, [])
         else:
             if action in ("give", "talk"):
-                conflict = "disagreed" in b.feedback
+                conflict = manner == "slip" or "disagreed" in b.feedback
                 if action == "talk":
                     m.contacts[person] = [m.clock, conflict]
                 value = -.55 if conflict else .25
