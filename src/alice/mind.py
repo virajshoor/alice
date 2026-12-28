@@ -15,6 +15,7 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    contacts: dict = field(default_factory=dict)
     checks: list = field(default_factory=list)
 
     clock: float | None = None
@@ -22,6 +23,33 @@ class Mind:
     trust: dict[str, float] = field(default_factory=dict)
     preferences: dict[str, float] = field(default_factory=dict)
     openness: float = .5
+
+    observations: dict = field(default_factory=dict)
+    revisions: list = field(default_factory=list)
+    evidence: dict = field(default_factory=dict)
+    boredom: float = 0.
+    discoveries: list = field(default_factory=list)
+    dream: str = ""
+
+    def revise(self, claim, value):
+        if claim in self.observations and self.observations[claim] != value:
+            self.revisions.append(dict(time=self.clock, claim=claim,
+                                       before=self.observations[claim], after=value))
+        self.observations[claim] = value
+
+    def rate(self, kind, name, value):
+        entry = self.evidence.setdefault(kind, {}).setdefault(name, [0., 0])
+        entry[0] += value
+        entry[1] += 1
+
+    def favourites(self):
+        result = {}
+        for kind, entries in self.evidence.items():
+            # Two neutral observations shrink the influence of a single encounter.
+            name = max(entries, key=lambda k: entries[k][0]/(entries[k][1]+2))
+            total, count = entries[name]
+            result[kind] = dict(name=name, count=count, total=total, score=total/(count+2))
+        return result
 
     def choose(self, suggestion=None):
         need = self.drives.strongest()
@@ -56,14 +84,18 @@ class Mind:
     def sleep(self):
         now = time() if self.clock is None else self.clock
         episodes = self.memory.episodes
-        dream = " / ".join(e.text for e in sorted(
-            episodes[-16:], key=lambda e: -e.salience)[:2])
+        scenes = list(dict.fromkeys(e.text for e in sorted(
+            episodes[-48:], key=lambda e: -e.salience) if e.source == "experience"))
+        if len(scenes) > 1:
+            self.dream = f"I dreamed that {scenes[0]} led me through a door to {scenes[1]}."
+        else:
+            self.dream = "I remember " + (scenes[0] if scenes else "nothing") + "."
         for event in episodes:
             if now - event.time >= 86400:
                 event.valence *= .95
         self.memory.consolidate()
         self.drives.rest.satisfy(1.)
-        line = "I woke up remembering " + (dream or "nothing") + "."
+        line = self.dream
         self.self_model.narrative.append(line)
         return line
 
@@ -107,6 +139,20 @@ class Mind:
     def perceive(self, view):
         b = view["body"]
         here = f'{b["x"]},{b["y"]}'
+        novel = False
+        for key, tile in view["seen"].items():
+            if key not in self.landmarks:
+                novel = True
+            for item in tile["items"]:
+                if item not in self.discoveries:
+                    self.discoveries.append(item)
+                    novel = True
+            if tile.get("work"):
+                self.revise("goods available at "+key, bool(tile["items"]))
+            if tile["place"] in ("door", "open", "gate"):
+                self.revise("passable at "+key, tile["place"] == "open")
+        if novel:
+            self.boredom = 0.
         self.landmarks.update(view["seen"])
         if not self.route or self.route[-1] != here:
             self.route.append(here)
@@ -116,6 +162,7 @@ class Mind:
             return
         self.last_view = view
         self.appraise(cue, view["heard"])
+        self.rate("place", place, self.memory.episodes[-1].valence)
         for name in view["heard"]:
             self.preferences[name] = clamp(.9*self.preferences.get(name, 0.)
                                            + .1*self.affect.valence)

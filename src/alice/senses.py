@@ -1,4 +1,4 @@
-from .world import SIZE, USES
+from .world import SIZE, affordances
 from .body import DIRECTIONS
 
 
@@ -17,13 +17,14 @@ def observe(b, world):
                 heard.append(person)
             if distance and not (distance <= reach and u*dx+v*dy >= abs(u*dy-v*dx)):
                 continue
-            if distance == 2 and world.place((b.x+dx, b.y+dy)) in ("wall", "door"):
+            if distance == 2 and world.place((b.x+dx, b.y+dy)) in ("wall", "door", "gate"):
                 continue
             items = [k for k, p in world.objects.items() if p == [x, y]]
             if not distance:
                 touch = items
             seen[f"{x},{y}"] = dict(place=world.place((x, y)), items=items, person=person,
-                                      uses={k: USES.get(k, "pick") for k in items})
+                                      work=world.work.get(f"{x},{y}"),
+                                      uses={k: affordances(k, world.season) for k in items})
     return dict(season=world.season, light=light, weather=weather, sound=sound, seen=seen,
                 heard=heard, touch=touch, body=b.sense())
 
@@ -37,6 +38,6 @@ def render(view):
         if not tile:
             return "?"
         return "@" if tile["person"] else {
-            "wall": "#", "door": "+", "open": "/", "river": "~", "bridge": "="
+            "gate": "X", "wall": "#", "door": "+", "open": "/", "river": "~", "bridge": "="
         }.get(tile["place"], tile["place"][0])
     return "\n".join(" ".join(cell(x, y) for x in range(SIZE)) for y in range(SIZE))

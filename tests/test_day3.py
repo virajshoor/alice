@@ -100,6 +100,24 @@ class Development(unittest.TestCase):
         from src.alice.proof import run
         report = run(90)
         self.assertEqual(len(report["days"]), 90)
+        self.assertLessEqual(report["drift"], .1)
+        self.assertEqual(len(report["windows"]), 9)
+        for i in range(81):
+            group = report["days"][i:i+10]
+            self.assertTrue(any(not row["rollback"] for row in group))
+            self.assertGreater(sum(row["recent_before"]-row["recent_after"]
+                                   for row in group), 0)
+            for key in ("items", "completed"):
+                previous = report["days"][i-1][key] if i else 0
+                self.assertGreater(group[-1][key], previous)
+        self.assertLess(report["gate_day"], report["well_day"])
+        self.assertGreaterEqual(report["gate_day"], report["milestones"][1][0])
+        self.assertTrue(report["revisions"])
+        self.assertEqual(set(report["favourites"]), {"place", "person", "object"})
+        self.assertTrue(any(r["repairs"] for r in report["relationships"].values()))
+        for resident in report["relationships"].values():
+            self.assertLessEqual(resident["repairs"], resident["conflicts"])
+            self.assertGreater(resident["talks"], 4)
         self.assertEqual(report["refusal_integrity"], 1.)
         self.assertEqual(report["state_header"], 1.)
         self.assertEqual(report["days"][0]["stage"], "infant")

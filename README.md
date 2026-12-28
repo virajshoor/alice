@@ -1,4 +1,4 @@
-# Alice Zuberg · Day 3 of 90
+# Alice Zuberg · Day 4 of 90
 
 Alice is a local experiment in modeling a fluctlight. She explores a small village and can train a tiny local decoder while sleeping. The templates expose state. They provide no evidence of consciousness or subjective experience.
 
@@ -50,8 +50,12 @@ Ordinary input is talk. Try `/read The moon rose.`, `/correct That sound was a b
 
 See [BODY](BODY.md), [LANGUAGE_CORE](LANGUAGE_CORE.md), [GROWTH](GROWTH.md) and the [simulation report](PROOF.md). Run the proof from the repo root to regenerate both reports. The script deliberately pressures Alice daily to check boundaries. It is a stress test with a fixed seed and a scripted caregiver.
 
-## Day 3 evidence
+## Day 4 evidence
 
 Run `PYTHONPATH=src python3 -m alice.proof` to regenerate [30 days](PROOF.md) and [90 days](PROOF90.md) plus proof.json and proof90.json. The JSON field visited retains the original district count. Use tiles for the entire village and discovered for sighted cells including barriers.
 
-The 30-day validation PPL reached 34.356 on day 23 and ended at 34.855 (+1.45%). Day 90 ended at 37.199 (+8.28%). All updates from day 43 onward rolled back. Vocabulary stayed at 52, below the adult gate of 60. Alice reached child on day 11 and adolescent on day 25. All 121 accessible tiles were entered by day 30. The longer run adds seasonal contacts but little new exploration. Both runs preserved scripted refusals. These results cover one seed and one caregiver script.
+On Python 3.12.14 with NumPy 2.3.5 the 90-day script accepted 89 sleeps. Probe PPL ended at its minimum of 29.098. The 30-day run ended at 31.546. All 81 sliding ten-day windows had at least nine updates, four new item batches and eleven completed projects. The same fresh rows scored better after training in every window, although their absolute losses fluctuated. These rows participate in training. The separate 20 validation sentences guide model selection.
+
+The 90-day run reached child on day 7, adolescent on day 21 and adult on day 49. Stage names describe curriculum access. The gate opened on day 24 and Alice entered the moonwell on day 25. By day 40 she had seen the entire map. Later discoveries are renewable item batches. The simulation recorded 160 resident talks, 30 disagreements and 27 repairs. Both runs preserved all scripted refusals.
+
+Use `/dream` in an open session to inspect the latest templated dream. State changes, seasonal activities, favourites and resident trust are hand-written simulation rules. Free text remains unvalidated. These reports cover one seed and a fixed script. Start fresh to reproduce them. Day 3 saves can retain the older map layout and learning history.

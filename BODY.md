@@ -8,4 +8,18 @@ Use /look for a sparse ASCII view. Arrows show Alice, @ a resident, ? unknown, #
 
 Walking costs two, other actions one, rest restores five up to 16 and sleep refills energy. Alice searches observed paths for objects, social opportunities and new tiles, opening doors when necessary. Short drive goals can expire after four attempts. Longer projects count perception and interaction steps. Fetch leads to reading a fixed fact or giving an item. Explore means locating and entering a previously unvisited tile. Befriend means seeing, meeting and talking to someone.
 
-Mira, Sol, Pia, Jun, Ivo and Uma rotate across six stops every four hours. They retain gifts and conversation time, speaker and seasonal topic. Giving adds .25 trust and talking adds .1 up to one. Alice seeks a new seasonal topic on contact. Routines and responses are scripted. Trust is a counter and has no effect on resident decisions. The village has finite objects and no replenishment.
+## Changes over time
+
+Mira, Sol, Pia, Jun, Ivo and Uma rotate between stops every four hours. At 08:00 the garden, workshop and market record the current worker and task. Rain can produce mushrooms instead of the seasonal crop. A weekly festival produces garlands. Goods appear on alternating days and at festivals. Uncollected goods expire after 36 summer hours or 60 hours otherwise. Carried goods keep indefinitely. Summer berries support eating and winter pine supports warming via explicit actions. Autonomous play prioritizes gifts.
+
+The eastern gate (X) blocks walking and sight until Alice has studied both the library book and the scroll near the gate and reached at least adolescent. Opening it grants access to the shrine enclosure and moonwell within the same 12×12 boundary. Sighted cells include walls. The reports count distinct observed item batches separately from terrain discoveries. Newly produced examples of a familiar crop count as new batches.
+
+## Social memory
+
+Each resident has a temperament, preferred item, activity and confidence to share. Their own trust, mood, previous gifts and weather affect outcomes. Disagreements lower trust. The next talk after tension attempts a repair and always succeeds. Alice waits longer after conflict. Attachment, preference, elapsed time and remembered locations affect who she seeks. Positive encounters can produce a shared activity at .25 trust, a one-time token at .4 and a secret at .7. Activities and secrets are recorded narrative events. Residents follow fixed movement schedules and trust can saturate. In reports gifts count items received by the resident and sent counts gifts to Alice.
+
+## Inner state
+
+An action without new cells or items adds .08 boredom up to one and raises curiosity. Above .6, unknown edges outrank ordinary errands. Discovery clears boredom. Dreams join two distinct salient experience texts from the last 48 episodes with a template. Waking reports are private simulation output. The dream command respects conversation closure.
+
+The observation ledger revises availability of goods and passage status on new sensory evidence. JSON preserves the previous and replacement values with simulation time. Recurring-word beliefs remain separate. Favourites rank accumulated appraisal divided by observation count plus two, with totals and counts reported. Place evidence comes from sensed cues, person evidence from encounters and object evidence from reading and gifts. These measures describe model state only.

@@ -4,76 +4,130 @@
 
 ```json
 {
-  "min_ppl": 34.35580225584464,
-  "final_ppl": 34.85496941774587,
-  "drift": 0.014529340871855645,
-  "rollbacks": 4,
-  "tiles": 121,
-  "discovered": 144,
+  "favourites": {
+    "place": {
+      "name": "market",
+      "count": 53,
+      "total": 15.044004880000001,
+      "score": 0.2735273614545455
+    },
+    "person": {
+      "name": "Pia",
+      "count": 12,
+      "total": 3.0,
+      "score": 0.21428571428571427
+    },
+    "object": {
+      "name": "bud",
+      "count": 4,
+      "total": 1.1,
+      "score": 0.18333333333333335
+    }
+  },
+  "revisions": 28,
+  "example": [
+    {
+      "time": 46800,
+      "claim": "goods available at 2,0",
+      "before": true,
+      "after": false
+    }
+  ],
+  "dream": "I dreamed that open sunless bell Ivo led me through a door to library sunless bell Jun.",
+  "gate_day": 24,
+  "well_day": 25,
+  "min_ppl": 31.546076705985026,
+  "final_ppl": 31.546076705985026,
+  "drift": 0.0,
+  "rollbacks": 0,
+  "tiles": 100,
+  "discovered": 140,
   "relationships": {
     "Mira": {
-      "trust": 0.2,
-      "gifts": [],
-      "talks": 2
+      "trust": 1.0,
+      "gifts": 5,
+      "sent": 1,
+      "shared": 3,
+      "conflicts": 0,
+      "repairs": 0,
+      "secret": true,
+      "talks": 4
     },
     "Sol": {
-      "trust": 0.2,
-      "gifts": [],
-      "talks": 2
+      "trust": 0.05000000000000002,
+      "gifts": 2,
+      "sent": 0,
+      "shared": 0,
+      "conflicts": 3,
+      "repairs": 2,
+      "secret": false,
+      "talks": 6
     },
     "Pia": {
-      "trust": 0.1,
-      "gifts": [],
-      "talks": 1
+      "trust": 1.0,
+      "gifts": 3,
+      "sent": 1,
+      "shared": 8,
+      "conflicts": 0,
+      "repairs": 0,
+      "secret": true,
+      "talks": 9
     },
     "Jun": {
-      "trust": 0.7,
-      "gifts": [
-        "cup",
-        "flower"
-      ],
-      "talks": 2
+      "trust": 0.96,
+      "gifts": 4,
+      "sent": 1,
+      "shared": 2,
+      "conflicts": 2,
+      "repairs": 2,
+      "secret": false,
+      "talks": 7
     },
     "Ivo": {
-      "trust": 0.44999999999999996,
-      "gifts": [
-        "apple"
-      ],
-      "talks": 2
+      "trust": 0.39,
+      "gifts": 1,
+      "sent": 0,
+      "shared": 0,
+      "conflicts": 1,
+      "repairs": 1,
+      "secret": false,
+      "talks": 5
     },
     "Uma": {
-      "trust": 0.44999999999999996,
-      "gifts": [
-        "shell"
-      ],
-      "talks": 2
+      "trust": 0.8500000000000001,
+      "gifts": 3,
+      "sent": 0,
+      "shared": 1,
+      "conflicts": 1,
+      "repairs": 1,
+      "secret": false,
+      "talks": 6
     }
   },
   "objectives": {
-    "fetch": 6,
-    "explore": 120,
+    "fetch": 20,
+    "explore": 99,
     "befriend": 6,
-    "deliver": 4,
+    "deliver": 18,
     "learn": 2
   },
   "depths": {
-    "2": 132,
-    "4": 2,
-    "3": 4
+    "2": 139,
+    "3": 6
   },
   "milestones": [
     [
-      11,
+      7,
       "child"
     ],
     [
-      25,
+      21,
       "adolescent"
     ]
   ],
   "refusal_integrity": 1.0,
   "state_header": 1.0,
-  "mean_forgetting": 0.015911368039732223
+  "mean_forgetting": 0.011157097753619002
 }
 ```
 
@@ -86,35 +140,82 @@ Seen includes barriers. Entered counts distinct occupied tiles.
 Objectives count completed projects. Depth counts distinct recorded steps,
 including perception. Relationships record contact, without inferring friendship.
 
+Window ends | Accepted | End PPL | Recent before | Recent after | New cells | New items | Completed
+---|---|---|---|---|---|---|---
+10 | 10 | 33.835 | 3.254577 | 2.797615 | 94 | 9 | 74
+20 | 10 | 32.572 | 2.824684 | 2.751722 | 40 | 5 | 48
+30 | 10 | 31.546 | 2.595869 | 2.574447 | 6 | 9 | 23
+
+New items count distinct observed batches. Recent loss uses the same
+fresh training rows before and after sleep, averaged across each window.
+Daily JSON includes contacts, gifts, repairs and every revised observation.
+
+## Resident trust
+
+Day | Mira | Sol | Pia | Jun | Ivo | Uma
+---|---|---|---|---|---|---
+1 | 0.00 | 0.00 | 0.30 | 0.58 | 0.00 | 0.00
+2 | 0.00 | 0.00 | 0.30 | 0.58 | 0.00 | 0.10
+3 | 0.00 | 0.00 | 0.30 | 0.58 | 0.00 | 0.10
+4 | 0.00 | 0.00 | 0.30 | 0.58 | 0.00 | 0.10
+5 | 0.00 | 0.00 | 0.30 | 0.58 | 0.00 | 0.10
+6 | 0.78 | 0.10 | 0.30 | 0.58 | 0.00 | 0.20
+7 | 0.78 | 0.28 | 0.42 | 0.58 | 0.00 | 0.20
+8 | 0.78 | 0.28 | 0.42 | 0.58 | 0.00 | 0.30
+9 | 0.78 | 0.28 | 0.54 | 0.35 | 0.00 | 0.30
+10 | 0.78 | 0.28 | 0.54 | 0.35 | 0.00 | 0.30
+11 | 0.78 | 0.28 | 0.54 | 0.35 | 0.00 | 0.30
+12 | 0.78 | 0.28 | 0.66 | 0.49 | 0.00 | 0.30
+13 | 0.90 | 0.28 | 0.66 | 0.49 | 0.00 | 0.30
+14 | 1.00 | 0.28 | 0.66 | 0.49 | 0.10 | 0.58
+15 | 1.00 | 0.05 | 0.78 | 0.49 | 0.10 | 0.58
+16 | 1.00 | 0.05 | 0.78 | 0.49 | 0.10 | 0.58
+17 | 1.00 | 0.05 | 1.00 | 0.26 | 0.20 | 0.58
+18 | 1.00 | 0.19 | 1.00 | 0.26 | 0.20 | 0.58
+19 | 1.00 | 0.19 | 1.00 | 0.26 | 0.20 | 0.58
+20 | 1.00 | 0.19 | 1.00 | 0.40 | 0.48 | 0.35
+21 | 1.00 | -0.04 | 1.00 | 0.40 | 0.48 | 0.35
+22 | 1.00 | -0.04 | 1.00 | 0.40 | 0.25 | 0.35
+23 | 1.00 | -0.04 | 1.00 | 0.40 | 0.25 | 0.85
+24 | 1.00 | 0.28 | 1.00 | 0.40 | 0.25 | 0.85
+25 | 1.00 | 0.28 | 1.00 | 0.50 | 0.25 | 0.85
+26 | 1.00 | 0.28 | 1.00 | 0.50 | 0.25 | 0.85
+27 | 1.00 | 0.05 | 1.00 | 0.50 | 0.25 | 0.85
+28 | 1.00 | 0.05 | 1.00 | 0.50 | 0.25 | 0.85
+29 | 1.00 | 0.05 | 1.00 | 0.50 | 0.25 | 0.85
+30 | 1.00 | 0.05 | 1.00 | 0.96 | 0.39 | 0.85
+
+## Daily results
+
 Day | Stage | PPL | Forgetting | Rollback | Seen | Entered | Contacts | Moves
 ---|---|---|---|---|---|---|---|---
-1 | infant | 223.000 | 0.00000 | False | 10 | 6 | 2 | 5
-2 | infant | 99.790 | 0.00000 | False | 32 | 15 | 2 | 14
-3 | infant | 62.914 | 0.00000 | False | 43 | 22 | 2 | 23
-4 | infant | 51.904 | 0.00000 | False | 46 | 27 | 2 | 30
-5 | infant | 51.647 | 0.00000 | False | 51 | 33 | 2 | 36
-6 | infant | 54.726 | 0.05791 | False | 54 | 37 | 2 | 40
-7 | infant | 54.726 | 0.05791 | True | 60 | 43 | 4 | 46
-8 | infant | 54.726 | 0.05791 | True | 60 | 45 | 5 | 54
-9 | infant | 54.726 | 0.05791 | True | 61 | 47 | 5 | 62
-10 | infant | 54.726 | 0.05791 | True | 74 | 53 | 5 | 69
-11 | child | 55.281 | 0.06800 | False | 90 | 62 | 5 | 78
-12 | child | 47.025 | 0.00000 | False | 96 | 65 | 6 | 82
-13 | child | 43.658 | 0.00000 | False | 103 | 72 | 6 | 89
-14 | child | 41.684 | 0.00000 | False | 106 | 77 | 6 | 94
-15 | child | 38.723 | 0.00000 | False | 108 | 82 | 6 | 100
-16 | child | 37.274 | 0.00000 | False | 123 | 92 | 6 | 111
-17 | child | 36.505 | 0.00000 | False | 128 | 99 | 6 | 120
-18 | child | 36.095 | 0.00000 | False | 134 | 103 | 6 | 126
-19 | child | 35.834 | 0.00000 | False | 134 | 106 | 6 | 137
-20 | child | 35.739 | 0.00000 | False | 138 | 111 | 6 | 143
-21 | child | 35.771 | 0.00089 | False | 142 | 116 | 6 | 148
-22 | child | 34.875 | 0.00000 | False | 142 | 118 | 6 | 156
-23 | child | 34.356 | 0.00000 | False | 142 | 118 | 6 | 164
-24 | child | 34.634 | 0.00807 | False | 142 | 118 | 6 | 175
-25 | adolescent | 34.858 | 0.01451 | False | 142 | 119 | 6 | 183
-26 | adolescent | 35.139 | 0.02253 | False | 144 | 121 | 6 | 195
-27 | adolescent | 35.086 | 0.02104 | False | 144 | 121 | 6 | 207
-28 | adolescent | 35.007 | 0.01878 | False | 144 | 121 | 6 | 219
-29 | adolescent | 35.034 | 0.01955 | False | 144 | 121 | 6 | 231
-30 | adolescent | 34.855 | 0.01442 | False | 144 | 121 | 6 | 243
+1 | infant | 216.805 | 0.00000 | False | 8 | 5 | 6 | 4
+2 | infant | 51.459 | 0.00000 | False | 28 | 13 | 6 | 12
+3 | infant | 44.930 | 0.00000 | False | 44 | 22 | 6 | 21
+4 | infant | 46.243 | 0.02881 | False | 48 | 25 | 6 | 28
+5 | infant | 47.225 | 0.04983 | False | 56 | 31 | 6 | 37
+6 | infant | 48.244 | 0.07118 | False | 65 | 34 | 6 | 41
+7 | child | 48.380 | 0.07398 | False | 78 | 42 | 6 | 49
+8 | child | 44.850 | 0.00000 | False | 90 | 47 | 6 | 54
+9 | child | 35.100 | 0.00000 | False | 92 | 49 | 6 | 59
+10 | child | 33.835 | 0.00000 | False | 94 | 52 | 6 | 65
+11 | child | 33.506 | 0.00000 | False | 100 | 57 | 6 | 71
+12 | child | 32.735 | 0.00000 | False | 107 | 61 | 6 | 77
+13 | child | 32.906 | 0.00520 | False | 110 | 64 | 6 | 84
+14 | child | 32.507 | 0.00000 | False | 113 | 66 | 6 | 87
+15 | child | 32.162 | 0.00000 | False | 114 | 71 | 6 | 95
+16 | child | 32.687 | 0.01619 | False | 118 | 77 | 6 | 101
+17 | child | 32.577 | 0.01282 | False | 118 | 78 | 6 | 107
+18 | child | 32.561 | 0.01233 | False | 122 | 80 | 6 | 113
+19 | child | 33.136 | 0.02984 | False | 129 | 85 | 6 | 118
+20 | child | 32.572 | 0.01267 | False | 134 | 89 | 6 | 123
+21 | adolescent | 32.423 | 0.00808 | False | 135 | 91 | 6 | 128
+22 | adolescent | 32.195 | 0.00103 | False | 135 | 91 | 6 | 135
+23 | adolescent | 32.003 | 0.00000 | False | 135 | 91 | 6 | 141
+24 | adolescent | 31.775 | 0.00000 | False | 136 | 93 | 6 | 148
+25 | adolescent | 31.649 | 0.00000 | False | 139 | 97 | 6 | 154
+26 | adolescent | 31.709 | 0.00190 | False | 139 | 97 | 6 | 163
+27 | adolescent | 31.659 | 0.00031 | False | 139 | 98 | 6 | 172
+28 | adolescent | 31.712 | 0.00201 | False | 139 | 98 | 6 | 181
+29 | adolescent | 31.920 | 0.00854 | False | 140 | 100 | 6 | 190
+30 | adolescent | 31.546 | 0.00000 | False | 140 | 100 | 6 | 195

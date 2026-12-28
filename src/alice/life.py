@@ -3,7 +3,7 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from .body import Body, DIRECTIONS
-from .world import World, SIZE, USES
+from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
@@ -42,15 +42,17 @@ class Life:
 
     def step(self, action=None):
         m, b = self.mind, self.body
+        previous = len(m.landmarks) + len(m.discoveries)
         view = self.look()
         m.choose()
         goal = m.goals[-1]["action"]
         here = f"{b.x},{b.y}"
         tile = view["seen"][here]
         person = tile["person"]
+        stage = self.learning.get("stage", 0)
         if action is None:
-            action = decide(view, m, goal, self.projects)
-        ok = b.act(action, self.world)
+            action = decide(view, m, goal, self.projects, stage)
+        ok = b.act(action, self.world, stage)
         if ok:
             self.progress(action, here, person)
         self.advance(1)
@@ -58,14 +60,28 @@ class Life:
             m.experience("failed " + action, -.3, [])
         else:
             if action in ("give", "talk"):
-                m.experience(action+" with "+person+" about "+view["season"], .25, [person])
+                conflict = "disagreed" in b.feedback
+                if action == "talk":
+                    m.contacts[person] = [m.clock, conflict]
+                value = -.55 if conflict else .25
+                m.experience(person+" said "+b.feedback, value, [person])
+                m.rate("person", person, value)
+                if action == "give":
+                    gift = b.feedback.split(" ", 1)[1].split("#")[0]
+                    m.rate("object", gift, .45 if b.feedback.startswith("liked") else .1)
             elif action == "read":
-                m.experience("The moon reflects sunlight.", .2, [])
+                m.rate("object", b.studied[-1], .2)
+                clue = {"book": "A moon seal fits the eastern gate.",
+                        "scroll": "The shrine opens with both moon verses in adolescence."}
+                m.experience(clue[b.studied[-1]], .2, [])
             else:
                 m.experience(action, .05, [])
             if action == "rest":
                 m.drives.rest.satisfy(.6)
         after = self.look()
+        if previous == len(m.landmarks) + len(m.discoveries):
+            m.boredom = min(1., m.boredom + .08)
+            m.drives.curiosity.frustrate(.1*m.boredom)
         achieved = {"visit": bool(after["heard"]), "rest": action == "rest",
                     "wander": action == "walk", "explore": action in ("walk", "pick")}
         m.pursue(ok and achieved[goal])
@@ -91,8 +107,8 @@ class Life:
         if action == "pick":
             item = b.bag[-1]
             self.record("fetch", item, "pick", True)
-            if USES.get(item) in ("read", "give"):
-                kind = "learn" if USES[item] == "read" else "deliver"
+            if use(item) in ("read", "give"):
+                kind = "learn" if use(item) == "read" else "deliver"
                 self.record(kind, item, "fetch")
         if action in ("read", "give"):
             kind = "learn" if action == "read" else "deliver"
@@ -108,7 +124,8 @@ class Life:
 
     def advance(self, hours):
         self.lived_hours += hours
-        self.world.hour += hours
+        for _ in range(hours):
+            self.world.tick()
         self.mind.clock += hours*3600
         self.mind.tick(self.mind.clock)
 
@@ -139,7 +156,7 @@ class Life:
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0))
 
 
-def decide(view, mind, goal, projects):
+def decide(view, mind, goal, projects, stage):
     b = view["body"]
     if b["energy"] < 2 or goal == "rest":
         return "rest"
@@ -151,20 +168,26 @@ def decide(view, mind, goal, projects):
         return "read"
     name = view["seen"][here]["person"]
     delivering = any(("deliver", k) in pending for k in b["bag"])
-    if name and delivering:
-        return "give"
     def wants_contact(person):
-        topic = "talk with "+person+" about "+view["season"]
-        return ("befriend", person) in pending or not any(
-            e.text == topic for e in mind.memory.episodes)
+        if person not in mind.contacts:
+            return True
+        previous, conflict = mind.contacts[person]
+        elapsed = (mind.clock-previous)/3600
+        affinity = mind.preferences.get(person, 0.) + mind.trust.get(person, 0.)
+        wait = 60 if conflict else 36 - 12*affinity
+        return elapsed >= wait and (mind.drives.attachment.level >= .25 or elapsed >= 96)
 
     if name and wants_contact(name):
         return "talk"
+    if name and delivering and not mind.contacts.get(name, [0, False])[1]:
+        return "give"
 
     # Search known paths to a visible opportunity or an unexplored edge.
     queue = deque([(b["x"], b["y"], None)])
     seen = {here}
+    ready = stage >= 2 and {"book", "scroll"} <= set(b["studied"])
     choices = []
+    last = {key: i for i, key in enumerate(mind.route)}
     while queue:
         x, y, first = queue.popleft()
         for direction, (dx, dy) in enumerate(DIRECTIONS):
@@ -176,12 +199,22 @@ def decide(view, mind, goal, projects):
             tile = mind.landmarks.get(key)
             heading = direction if first is None else first
             if tile is None:
-                choices.append((2, heading))
+                choices.append((-.5 if mind.boredom > .6 else 2, heading))
                 continue
             if tile["place"] in ("wall", "river"):
                 continue
+            if tile["place"] == "gate":
+                if ready:
+                    choices.append((-1, heading))
+                continue
+            if (tile["person"] and mind.drives.attachment.level > .55
+                    and wants_contact(tile["person"])):
+                choices.append((3 - .2*mind.trust.get(tile["person"], 0.), heading))
+            if tile.get("work"):
+                choices.append((4 + last.get(key, 0), heading))
             if tile["items"] or (key in view["seen"] and tile["person"] and
-                                 (delivering or wants_contact(tile["person"]))):
+                                 (wants_contact(tile["person"]) or (delivering and
+                                  not mind.contacts.get(tile["person"], [0, False])[1]))):
                 choices.append((0, heading))
             elif ("explore", key) in pending:
                 choices.append((1, heading))
@@ -194,4 +227,6 @@ def decide(view, mind, goal, projects):
     ahead = view["seen"].get(f'{b["x"]+dx},{b["y"]+dy}')
     if not ahead or ahead["place"] in ("wall", "river"):
         return "turn"
+    if ahead["place"] == "gate":
+        return "unlock" if ready else "turn"
     return "open" if ahead["place"] == "door" else "walk"
