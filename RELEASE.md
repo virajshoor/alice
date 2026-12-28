@@ -1,3 +1,5 @@
+> Historical measurements at 48b4ea9. For the world integrity branch see [current evidence](INTEGRITY.md).
+
 # Alice 1.0.0 • review notes
 
 Release candidate for Viraj. Merge and tag require approval. The phase branches

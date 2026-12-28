@@ -25,7 +25,6 @@ class Life:
     journey: Journey = field(default_factory=Journey)
 
     def __post_init__(self):
-        self.mind.stage = self.learning.get("stage", self.mind.stage)
         m = self.mind
         if m.clock is None:
             if m.memory.episodes or m.ended:
@@ -205,7 +204,7 @@ class Life:
             except ImportError:
                 return line + " I needed a quiet night."
             learn(self.mind, self.learning, self.lived_hours//24)
-            self.mind.stage = self.learning["stage"]
+            self.mind.stage = self.learning.get("stage", 0)
         return line
 
     def save(self, path):
@@ -216,6 +215,7 @@ class Life:
         data = resume(Path(path))
         if "world" not in data:
             return cls(mind=restore(data))
+        data["mind"].setdefault("stage", data["learning"].get("stage", 0))
         return cls(World(**data["world"]), Body(**data["body"]),
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0),
                    Journey(**data.get("journey", {})))

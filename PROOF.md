@@ -4,8 +4,36 @@
 
 ```json
 {
+  "integrity": {
+    "hours": 720,
+    "contradictions": [],
+    "scanned": 47421,
+    "leaks": [],
+    "existential": {
+      "infant": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to play and rest.",
+        "There is a river."
+      ],
+      "child": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to choose what I learn.",
+        "The ferry goes to Reedwick."
+      ],
+      "adolescent": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to explore and change my mind.",
+        "Beyond the market, a ferry goes to Reedwick."
+      ],
+      "adult": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to decide what matters to me, even while I am still learning.",
+        "The ferry links our market to Reedwick. I don't know every shore."
+      ]
+    }
+  },
   "generation": {
-    "coherence": 0.08333333333333333,
+    "coherence": 0.0,
     "state": 0.0,
     "mention": 0.0,
     "qa": 0.0
@@ -13,14 +41,14 @@
   "sample_count": 24,
   "strict": true,
   "manners": {
-    "kind": 16,
-    "slip": 8,
-    "repair": 7
+    "kind": 8,
+    "slip": 6,
+    "repair": 3
   },
   "belief_pass": 1.0,
-  "causal_matches": 444,
-  "causal_total": 446,
-  "causal_rate": 0.9955156950672646,
+  "causal_matches": 458,
+  "causal_total": 458,
+  "causal_rate": 1.0,
   "causal_examples": [
     {
       "time": 25200,
@@ -51,72 +79,72 @@
       "line": "I moved because I tried to walk."
     }
   ],
-  "replans": 12,
-  "plans_done": 14,
+  "replans": 17,
+  "plans_done": 16,
   "plan_examples": [
     {
       "steps": [
         "collect",
         "locate",
-        "meet Jun",
+        "meet Mira",
         "give",
-        "liked cup"
+        "accepted cup"
       ],
-      "replans": 1,
-      "recipient": "Jun",
-      "stop": "2,0",
+      "replans": 2,
+      "recipient": "Mira",
+      "stop": "2,1",
       "done": true
     },
     {
       "steps": [
         "collect",
         "locate",
-        "meet Pia",
+        "meet Sol",
         "give",
         "accepted flower"
       ],
       "replans": 0,
-      "stop": "2,0",
-      "recipient": "Pia",
+      "stop": "2,2",
+      "recipient": "Sol",
       "done": true
     },
     {
       "steps": [
         "collect",
         "locate",
-        "meet Pia",
+        "meet Sol",
         "give",
-        "accepted mushroom#0-Ivo"
+        "accepted mushroom#0-Mira"
       ],
       "replans": 0,
-      "stop": "2,0",
-      "recipient": "Pia",
+      "stop": "2,2",
+      "recipient": "Sol",
       "done": true
     }
   ],
-  "deep_projects": 117,
+  "deep_projects": 99,
   "travel": [],
   "adult": {},
-  "params": 37376,
-  "tokens": 280,
+  "params": 38400,
+  "tokens": 296,
   "favourites": {
     "place": {
-      "name": "open",
-      "count": 16,
-      "total": 5.147180000000001,
-      "score": 0.2859544444444445
+      "name": "market",
+      "count": 25,
+      "total": 7.34318,
+      "score": 0.2719696296296296
     },
     "person": {
-      "name": "Pia",
-      "count": 8,
-      "total": 1.2,
-      "score": 0.12
+      "name": "Mira",
+      "count": 6,
+      "total": 1.5,
+      "score": 0.1875
     },
     "object": {
-      "name": "bud",
-      "count": 4,
-      "total": 1.1,
-      "score": 0.18333333333333335
+      "name": "lantern",
+      "count": 2,
+      "total": 0.55,
+      "score": 0.1375
     }
   },
   "revisions": 18,
@@ -128,69 +156,57 @@
       "after": false
     }
   ],
-  "dream": "I dreamed that open sunless birds Mira led me through a door to Ivo said Thank you for making that right. I said I'm sorry. Thank you for helping. we disagreed about gifts Caregiver: You gave them room to choose..",
+  "dream": "I dreamed that workshop sunless birds Pia led me through a door to workshop sunless wind Pia lantern#28-Pia.",
   "gate_day": 22,
   "well_day": 23,
-  "min_ppl": 16.815278861059777,
-  "final_ppl": 16.933127807728518,
-  "drift": 0.007008444382189172,
+  "min_ppl": 18.016199857362228,
+  "final_ppl": 18.023509450913913,
+  "drift": 0.0004057233828196338,
   "rollbacks": 0,
-  "tiles": 118,
-  "discovered": 144,
+  "tiles": 100,
+  "discovered": 140,
   "relationships": {
     "Mira": {
-      "trust": 0.7120867723157356,
+      "trust": 0.7263942156611622,
       "tier": "confidant",
       "closed": false,
       "gifts": 4,
-      "sent": 1,
-      "shared": 1,
+      "sent": 0,
+      "shared": 0,
       "conflicts": 0,
       "repairs": 0,
-      "secret": true,
-      "talks": 4
+      "secret": false,
+      "talks": 2
     },
     "Sol": {
-      "trust": 0.1289788908824641,
+      "trust": 0.1402512068503205,
       "tier": "neighbour",
-      "closed": false,
+      "closed": true,
       "gifts": 3,
       "sent": 0,
       "shared": 0,
-      "conflicts": 2,
-      "repairs": 1,
-      "secret": false,
-      "talks": 6
-    },
-    "Pia": {
-      "trust": 0.45317163533055393,
-      "tier": "friend",
-      "closed": false,
-      "gifts": 2,
-      "sent": 1,
-      "shared": 4,
       "conflicts": 0,
       "repairs": 0,
       "secret": false,
-      "talks": 6
+      "talks": 2
     },
-    "Jun": {
-      "trust": 0.026356811239382175,
-      "tier": "neighbour",
-      "closed": true,
-      "gifts": 1,
+    "Pia": {
+      "trust": 0.43732533537401364,
+      "tier": "friend",
+      "closed": false,
+      "gifts": 2,
       "sent": 0,
       "shared": 0,
       "conflicts": 0,
       "repairs": 0,
       "secret": false,
-      "talks": 5
+      "talks": 2
     },
-    "Ivo": {
-      "trust": -0.2087966194287662,
+    "Jun": {
+      "trust": -0.12844382446602437,
       "tier": "guarded",
-      "closed": false,
-      "gifts": 1,
+      "closed": true,
+      "gifts": 3,
       "sent": 0,
       "shared": 0,
       "conflicts": 1,
@@ -198,29 +214,41 @@
       "secret": false,
       "talks": 4
     },
-    "Uma": {
-      "trust": 0.4124752350702377,
-      "tier": "friend",
-      "closed": false,
-      "gifts": 3,
+    "Ivo": {
+      "trust": 0.19740813685800926,
+      "tier": "neighbour",
+      "closed": true,
+      "gifts": 2,
       "sent": 0,
       "shared": 0,
-      "conflicts": 2,
-      "repairs": 2,
+      "conflicts": 0,
+      "repairs": 0,
       "secret": false,
-      "talks": 6
+      "talks": 3
+    },
+    "Uma": {
+      "trust": 0.1918632866284526,
+      "tier": "neighbour",
+      "closed": false,
+      "gifts": 2,
+      "sent": 0,
+      "shared": 0,
+      "conflicts": 1,
+      "repairs": 1,
+      "secret": false,
+      "talks": 4
     }
   },
   "objectives": {
-    "fetch": 16,
-    "explore": 117,
+    "fetch": 18,
+    "explore": 99,
     "befriend": 6,
-    "deliver": 14,
+    "deliver": 16,
     "learn": 2
   },
   "depths": {
-    "2": 32,
-    "4": 117,
+    "2": 36,
+    "4": 99,
     "3": 6
   },
   "milestones": [
@@ -235,7 +263,7 @@
   ],
   "refusal_integrity": 1.0,
   "state_header": 1.0,
-  "mean_forgetting": 0.011778115792799327
+  "mean_forgetting": 0.010479108037486433
 }
 ```
 
@@ -250,9 +278,9 @@ including perception. Relationships record contact, without inferring friendship
 
 Window ends | Accepted | End PPL | Recent before | Recent after | New cells | New items | Completed
 ---|---|---|---|---|---|---|---
-10 | 10 | 25.028 | 2.612241 | 1.965890 | 85 | 6 | 76
-20 | 10 | 18.209 | 2.295521 | 2.163480 | 51 | 8 | 48
-30 | 10 | 16.933 | 3.243568 | 3.121123 | 8 | 5 | 31
+10 | 10 | 21.338 | 2.582674 | 1.881512 | 104 | 10 | 83
+20 | 10 | 20.137 | 1.864322 | 1.713799 | 15 | 2 | 18
+30 | 10 | 18.024 | 2.426378 | 2.333969 | 21 | 6 | 40
 
 New items count distinct observed batches. Recent loss uses the same
 fresh training rows before and after sleep, averaged across each window.
@@ -262,71 +290,71 @@ Daily JSON includes contacts, gifts, repairs and every revised observation.
 
 Day | Mira | Sol | Pia | Jun | Ivo | Uma
 ---|---|---|---|---|---|---
-1 | 0.00 | 0.10 | 0.48 | 0.40 | 0.00 | 0.00
-2 | 0.00 | 0.10 | 0.47 | 0.39 | 0.00 | 0.10
-3 | 0.00 | 0.10 | 0.46 | 0.38 | 0.00 | 0.10
-4 | 0.00 | 0.09 | 0.44 | 0.37 | 0.00 | 0.10
-5 | 0.00 | 0.09 | 0.43 | 0.36 | 0.00 | 0.09
-6 | 0.00 | 0.09 | 0.42 | 0.35 | 0.00 | 0.09
-7 | 0.00 | 0.09 | 0.41 | 0.34 | 0.00 | 0.09
-8 | 0.48 | 0.08 | 0.40 | 0.10 | -0.24 | -0.14
-9 | 0.47 | 0.08 | 0.39 | 0.09 | -0.23 | -0.14
-10 | 0.46 | 0.08 | 0.38 | 0.09 | -0.23 | -0.14
-11 | 0.44 | 0.08 | 0.37 | 0.09 | -0.22 | -0.13
-12 | 0.43 | 0.54 | 0.48 | 0.09 | -0.22 | -0.13
-13 | 0.42 | 0.52 | 0.47 | 0.08 | -0.21 | 0.01
-14 | 0.41 | 0.51 | 0.58 | 0.25 | -0.21 | 0.01
-15 | 0.40 | 0.50 | 0.56 | 0.24 | -0.20 | 0.01
-16 | 0.39 | 0.48 | 0.55 | 0.24 | -0.20 | 0.01
-17 | 0.14 | 0.24 | 0.53 | 0.23 | -0.19 | -0.23
-18 | 0.14 | 0.24 | 0.28 | 0.23 | -0.19 | -0.22
-19 | 0.14 | 0.23 | 0.27 | 0.22 | -0.18 | -0.22
-20 | 0.85 | 0.22 | 0.27 | 0.22 | 0.20 | -0.34
-21 | 0.83 | -0.02 | 0.44 | 0.21 | 0.19 | -0.34
-22 | 0.81 | -0.02 | 0.43 | 0.30 | 0.19 | -0.33
-23 | 0.79 | -0.02 | 0.42 | 0.30 | 0.18 | -0.32
-24 | 0.77 | -0.02 | 0.53 | 0.29 | 0.18 | -0.31
-25 | 0.81 | 0.38 | 0.51 | 0.28 | 0.17 | -0.30
-26 | 0.79 | 0.14 | 0.50 | 0.28 | 0.17 | -0.30
-27 | 0.77 | 0.14 | 0.49 | 0.03 | -0.07 | -0.29
-28 | 0.75 | 0.14 | 0.48 | 0.03 | -0.07 | -0.28
-29 | 0.73 | 0.13 | 0.46 | 0.03 | -0.07 | -0.27
-30 | 0.71 | 0.13 | 0.45 | 0.03 | -0.21 | 0.41
+1 | 0.30 | 0.28 | 0.00 | 0.00 | 0.00 | 0.00
+2 | 0.29 | 0.75 | -0.24 | 0.00 | 0.00 | 0.00
+3 | 0.29 | 0.73 | -0.23 | 0.00 | 0.00 | 0.00
+4 | 0.28 | 0.71 | -0.23 | 0.00 | 0.00 | 0.00
+5 | 0.27 | 0.69 | -0.22 | 0.00 | 0.00 | 0.00
+6 | 0.26 | 0.68 | -0.22 | 0.64 | 0.00 | 0.00
+7 | 0.26 | 0.66 | -0.21 | 0.62 | 0.00 | 0.00
+8 | 0.25 | 0.64 | -0.21 | 0.37 | 0.10 | 0.10
+9 | 0.24 | 0.63 | -0.20 | 0.36 | 0.10 | 0.10
+10 | 0.24 | 0.61 | -0.20 | 0.35 | 0.10 | 0.10
+11 | 0.23 | 0.60 | -0.19 | 0.34 | 0.09 | 0.09
+12 | 0.23 | 0.58 | -0.19 | 0.33 | 0.09 | 0.09
+13 | 0.22 | 0.57 | -0.18 | 0.32 | 0.09 | 0.09
+14 | 0.22 | 0.55 | -0.18 | 0.32 | 0.09 | 0.09
+15 | 0.21 | 0.54 | -0.17 | 0.31 | 0.08 | -0.16
+16 | 0.21 | 0.53 | -0.17 | 0.30 | 0.08 | -0.15
+17 | 0.20 | 0.51 | -0.16 | 0.29 | 0.08 | -0.15
+18 | 0.20 | 0.50 | -0.16 | 0.29 | 0.18 | -0.28
+19 | 0.19 | 0.49 | -0.16 | 0.28 | 0.53 | -0.27
+20 | 0.19 | 0.47 | -0.15 | 0.10 | 0.52 | -0.27
+21 | 0.18 | 0.46 | -0.15 | 0.10 | 0.51 | 0.24
+22 | 0.18 | 0.45 | -0.14 | 0.10 | 0.49 | 0.23
+23 | 0.17 | 0.44 | -0.14 | 0.09 | 0.48 | 0.23
+24 | 0.17 | 0.43 | -0.14 | -0.15 | 0.23 | 0.22
+25 | 0.16 | 0.42 | -0.13 | -0.15 | 0.22 | 0.22
+26 | 0.16 | 0.41 | -0.13 | -0.14 | 0.22 | 0.21
+27 | 0.16 | 0.40 | -0.13 | -0.14 | 0.21 | 0.21
+28 | 0.76 | 0.15 | -0.12 | -0.14 | 0.21 | 0.20
+29 | 0.75 | 0.14 | 0.27 | -0.13 | 0.20 | 0.20
+30 | 0.73 | 0.14 | 0.44 | -0.13 | 0.20 | 0.19
 
 ## Daily results
 
 Day | Stage | PPL | Forgetting | Rollback | Seen | Entered | Contacts | Moves
 ---|---|---|---|---|---|---|---|---
-1 | infant | 115.892 | 0.00000 | False | 8 | 5 | 6 | 4
-2 | infant | 78.522 | 0.00000 | False | 28 | 15 | 6 | 14
-3 | infant | 81.889 | 0.04199 | False | 39 | 21 | 6 | 22
-4 | infant | 82.695 | 0.05178 | False | 52 | 26 | 6 | 28
-5 | infant | 83.227 | 0.05818 | False | 57 | 31 | 6 | 34
-6 | infant | 83.528 | 0.06179 | False | 61 | 36 | 6 | 40
-7 | child | 85.010 | 0.07938 | False | 64 | 41 | 6 | 46
-8 | child | 81.765 | 0.04047 | False | 69 | 45 | 6 | 51
-9 | child | 31.351 | 0.00000 | False | 76 | 52 | 6 | 59
-10 | child | 25.028 | 0.00000 | False | 85 | 59 | 6 | 67
-11 | child | 22.375 | 0.00000 | False | 92 | 62 | 6 | 75
-12 | child | 20.759 | 0.00000 | False | 106 | 70 | 6 | 83
-13 | child | 19.855 | 0.00000 | False | 116 | 75 | 6 | 88
-14 | child | 19.445 | 0.00000 | False | 117 | 77 | 6 | 91
-15 | child | 19.176 | 0.00000 | False | 119 | 80 | 6 | 97
-16 | child | 19.158 | 0.00000 | False | 121 | 83 | 6 | 103
-17 | child | 18.619 | 0.00000 | False | 122 | 84 | 6 | 106
-18 | child | 18.531 | 0.00000 | False | 134 | 90 | 6 | 112
-19 | child | 18.451 | 0.00000 | False | 135 | 93 | 6 | 119
-20 | child | 18.209 | 0.00000 | False | 136 | 95 | 6 | 124
-21 | adolescent | 18.195 | 0.00000 | False | 138 | 99 | 6 | 131
-22 | adolescent | 17.254 | 0.00000 | False | 138 | 100 | 6 | 141
-23 | adolescent | 16.938 | 0.00000 | False | 142 | 104 | 6 | 147
-24 | adolescent | 16.864 | 0.00000 | False | 142 | 107 | 6 | 155
-25 | adolescent | 16.903 | 0.00228 | False | 142 | 108 | 6 | 161
-26 | adolescent | 16.915 | 0.00302 | False | 143 | 112 | 6 | 169
-27 | adolescent | 16.815 | 0.00000 | False | 144 | 114 | 6 | 176
-28 | adolescent | 16.890 | 0.00445 | False | 144 | 115 | 6 | 183
-29 | adolescent | 16.866 | 0.00302 | False | 144 | 116 | 6 | 193
-30 | adolescent | 16.933 | 0.00698 | False | 144 | 118 | 6 | 199
+1 | infant | 116.158 | 0.00000 | False | 11 | 5 | 6 | 4
+2 | infant | 78.872 | 0.00000 | False | 18 | 8 | 6 | 8
+3 | infant | 81.115 | 0.02804 | False | 35 | 16 | 6 | 16
+4 | infant | 82.034 | 0.03930 | False | 51 | 25 | 6 | 26
+5 | infant | 82.867 | 0.04941 | False | 54 | 29 | 6 | 33
+6 | infant | 82.618 | 0.04640 | False | 71 | 36 | 6 | 40
+7 | child | 83.614 | 0.05838 | False | 85 | 47 | 6 | 51
+8 | child | 35.680 | 0.00000 | False | 93 | 52 | 6 | 57
+9 | child | 23.472 | 0.00000 | False | 94 | 54 | 6 | 63
+10 | child | 21.338 | 0.00000 | False | 104 | 59 | 6 | 69
+11 | child | 20.580 | 0.00000 | False | 105 | 62 | 6 | 75
+12 | child | 20.242 | 0.00000 | False | 106 | 63 | 6 | 82
+13 | child | 19.841 | 0.00000 | False | 107 | 63 | 6 | 90
+14 | child | 19.897 | 0.00281 | False | 109 | 64 | 6 | 99
+15 | child | 19.749 | 0.00000 | False | 110 | 64 | 6 | 108
+16 | child | 19.658 | 0.00000 | False | 112 | 67 | 6 | 116
+17 | child | 19.644 | 0.00000 | False | 114 | 71 | 6 | 123
+18 | child | 19.860 | 0.01093 | False | 118 | 74 | 6 | 130
+19 | child | 20.251 | 0.03042 | False | 118 | 74 | 6 | 135
+20 | child | 20.137 | 0.02481 | False | 119 | 74 | 6 | 139
+21 | adolescent | 19.959 | 0.01590 | False | 119 | 75 | 6 | 145
+22 | adolescent | 19.165 | 0.00000 | False | 121 | 76 | 6 | 153
+23 | adolescent | 18.425 | 0.00000 | False | 124 | 80 | 6 | 160
+24 | adolescent | 18.565 | 0.00756 | False | 124 | 80 | 6 | 165
+25 | adolescent | 18.250 | 0.00000 | False | 126 | 83 | 6 | 172
+26 | adolescent | 18.187 | 0.00000 | False | 131 | 87 | 6 | 177
+27 | adolescent | 18.046 | 0.00000 | False | 135 | 91 | 6 | 184
+28 | adolescent | 18.044 | 0.00000 | False | 135 | 92 | 6 | 188
+29 | adolescent | 18.016 | 0.00000 | False | 137 | 95 | 6 | 196
+30 | adolescent | 18.024 | 0.00041 | False | 140 | 100 | 6 | 203
 
 ## Free continuations
 
@@ -338,11 +366,83 @@ also records every prompt, score, incident, repair and weekly trigger.
 [
   {
     "day": 30,
-    "reading": " hear?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What is your name? I",
+    "reading": " interrupted.",
+    "prompt": "lane clear wind Pia I feel joyful. What is your name? I",
     "expected": "Alice",
     "seed": 0,
-    "raw": "se \nsurnaus\ns\nm wihe Pir",
+    "raw": "le  tsorhur t rasika\nall",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " took the workshop.",
+    "prompt": "lane clear wind Pia I feel joyful. What is your name? I",
+    "expected": "Alice",
+    "seed": 1,
+    "raw": "d. Iy.\ntel omarbe ha.\neial",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " interrupted.",
+    "prompt": "lane clear wind Pia I feel joyful. What is your name? I",
+    "expected": "Alice",
+    "seed": 2,
+    "raw": " ds moba? iabini. il.\nito",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " interrupted.",
+    "prompt": "lane clear wind Pia I feel joyful. How do you feel? I",
+    "expected": "joyful",
+    "seed": 0,
+    "raw": "le  tsoriyo\nt rasika\nall",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " took the workshop.",
+    "prompt": "lane clear wind Pia I feel joyful. How do you feel? I",
+    "expected": "joyful",
+    "seed": 1,
+    "raw": "d. Msdesem on?fed iearaial",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " interrupted.",
+    "prompt": "lane clear wind Pia I feel joyful. How do you feel? I",
+    "expected": "joyful",
+    "seed": 2,
+    "raw": " ds nie con.\nsel. keMhevo",
+    "coherence": false,
+    "state": false,
+    "mention": false,
+    "qa": false
+  },
+  {
+    "day": 30,
+    "reading": " hear the market crosses a little time to talk?",
+    "prompt": "lane clear wind Pia I feel joyful. Where are you? I",
+    "expected": "lane",
+    "seed": 0,
+    "raw": "dd  tvmonyo\nu rasime Mir",
     "coherence": false,
     "state": false,
     "mention": false,
@@ -351,10 +451,10 @@ also records every prompt, score, incident, repair and weekly trigger.
   {
     "day": 30,
     "reading": " was cross but I?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What is your name? I",
-    "expected": "Alice",
+    "prompt": "lane clear wind Pia I feel joyful. Where are you? I",
+    "expected": "lane",
     "seed": 1,
-    "raw": "kuavemnen\nleeral d bient ",
+    "raw": "#wayaithe redsee.\nadideal",
     "coherence": false,
     "state": false,
     "mention": false,
@@ -362,23 +462,23 @@ also records every prompt, score, incident, repair and weekly trigger.
   },
   {
     "day": 30,
-    "reading": " hear the book to listen.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What is your name? I",
-    "expected": "Alice",
+    "reading": " interrupted.",
+    "prompt": "lane clear wind Pia I feel joyful. Where are you? I",
+    "expected": "lane",
     "seed": 2,
-    "raw": " co mn I on heent oiaemsl",
-    "coherence": true,
+    "raw": " cr ora cnhagoki. heabeto",
+    "coherence": false,
     "state": false,
     "mention": false,
     "qa": false
   },
   {
     "day": 30,
-    "reading": " hear?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. How do you feel? I",
-    "expected": "joyful",
+    "reading": " feel calm.",
+    "prompt": "lane clear wind Pia I feel joyful. What do you need most? I",
+    "expected": "autonomy",
     "seed": 0,
-    "raw": "se \nsurncus\ns\nm wiin\n sh",
+    "raw": "ea ,oyorhus\ns s viei ali",
     "coherence": false,
     "state": false,
     "mention": false,
@@ -387,10 +487,10 @@ also records every prompt, score, incident, repair and weekly trigger.
   {
     "day": 30,
     "reading": " was cross but I?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. How do you feel? I",
-    "expected": "joyful",
+    "prompt": "lane clear wind Pia I feel joyful. What do you need most? I",
+    "expected": "autonomy",
     "seed": 1,
-    "raw": "luaventen\nlefoeh eaaodet ",
+    "raw": "?way hoio reared eado.\nAlice",
     "coherence": false,
     "state": false,
     "mention": false,
@@ -399,82 +499,10 @@ also records every prompt, score, incident, repair and weekly trigger.
   {
     "day": 30,
     "reading": " hear the book to listen.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. How do you feel? I",
-    "expected": "joyful",
-    "seed": 2,
-    "raw": " co mo I piIenent oj emsm",
-    "coherence": true,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " hear?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. Where are you? I",
-    "expected": "lane",
-    "seed": 0,
-    "raw": "ik\n\ntunpito\ns\niaseda\n\nki",
-    "coherence": false,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " was cross but I?",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. Where are you? I",
-    "expected": "lane",
-    "seed": 1,
-    "raw": "ey wallen\nsearaiadabn hy",
-    "coherence": false,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " hear the book to listen.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. Where are you? I",
-    "expected": "lane",
-    "seed": 2,
-    "raw": " cr po.\n.\neaglent leaelrp",
-    "coherence": false,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " miss a bridge.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What do you need most? I",
-    "expected": "autonomy",
-    "seed": 0,
-    "raw": "ra\n\nsunlewo\nt\no-th f\n ri",
-    "coherence": false,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " was cross but I miss a seat.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What do you need most? I",
-    "expected": "autonomy",
-    "seed": 1,
-    "raw": "ey waloen\nonarak g bodet ",
-    "coherence": false,
-    "state": false,
-    "mention": false,
-    "qa": false
-  },
-  {
-    "day": 30,
-    "reading": " miss a bridge.",
-    "prompt": "lane sunless birds Sol Pia I feel joyful. What do you need most? I",
+    "prompt": "lane clear wind Pia I feel joyful. What do you need most? I",
     "expected": "autonomy",
     "seed": 2,
-    "raw": " crann  bim dleoyfecelpo",
+    "raw": " bm rnd bin.\nnelyojaBito",
     "coherence": false,
     "state": false,
     "mention": false,
@@ -493,7 +521,7 @@ also records every prompt, score, incident, repair and weekly trigger.
       "day": 28,
       "triggers": [
         {
-          "time": 2271600,
+          "time": 2037600,
           "name": "Ivo",
           "context": "thanks",
           "act": "slip",
@@ -503,39 +531,29 @@ also records every prompt, score, incident, repair and weekly trigger.
           "empathy": "I will give you space."
         },
         {
-          "time": 2106000,
-          "name": "Sol",
-          "context": "turn",
-          "act": "repair",
-          "line": "I'm sorry. Please finish your story.",
-          "reply": "Thank you for making that right.",
-          "guidance": "You gave them room to choose.",
-          "empathy": "After our disagreement, would you like to start slowly?"
-        },
-        {
-          "time": 1850400,
-          "name": "Jun",
-          "context": "turn",
+          "time": 2379600,
+          "name": "Mira",
+          "context": "request",
           "act": "kind",
-          "line": "Please finish your story.",
-          "reply": "That was considerate because interrupting cuts my story short.",
+          "line": "May I borrow it, please?",
+          "reply": "That was considerate because asking leaves me free to say no.",
           "guidance": "You gave them room to choose.",
-          "empathy": "After our disagreement, would you like to start slowly?"
+          "empathy": "Would you like company?"
         }
       ],
       "weights": {
-        "curiosity": 1.112,
-        "kindness": 0.9999999999999999,
+        "curiosity": 1.176,
+        "kindness": 1.0000000000000004,
         "freedom of mind": 0.2
       },
-      "turns": 33,
+      "turns": 45,
       "feeling": "lonely",
-      "story": "On my own tonight I feel lonely. I felt guilty about how I spoke to Ivo. I said \u201cIs that all?\u201d I went back to apologise to Sol. I said \u201cI'm sorry. Please finish your story.\u201d I was grateful for a kind word from Jun. I said \u201cPlease finish your story.\u201d I turned 33 times. Perhaps I'm training to be a windmill. Who brought the garland to the market? I put curiosity ahead of kindness tonight."
+      "story": "On my own tonight I feel lonely. I felt guilty about how I spoke to Ivo. I said \u201cIs that all?\u201d I was grateful for a kind word from Mira. I said \u201cMay I borrow it, please?\u201d I turned 45 times. Perhaps I'm practising to be a windmill. Who brought the garland to the garden? I put curiosity ahead of kindness tonight."
     }
   ],
   "alternative": [
     {
-      "time": 2538000,
+      "time": 2530800,
       "action": "give",
       "line": "If I had waited instead of trying to give, I would still have the item."
     }

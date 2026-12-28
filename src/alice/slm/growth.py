@@ -3,6 +3,7 @@ import math
 import numpy as np
 from ..memory import words
 from .model import Config, Model
+from ..village import leaks
 from .data import SEED, originals
 from .train import train
 from .tokenizer import BPE
@@ -24,7 +25,7 @@ PROBES = (
 
 
 def safe(rows):
-    return [row for row in rows if row[1] and not any(
+    return [row for row in rows if row[1] and not leaks(row[1]) and not any(
         probe.casefold() in row[1].casefold() for probe in PROBES)]
 
 

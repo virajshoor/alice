@@ -74,3 +74,38 @@ class Integrity(unittest.TestCase):
         self.assertTrue(life.step("give")[1])
         self.assertIn(item.split("#")[0], life.mind.evidence["object"])
         self.assertTrue(life.world.residents["Mira"]["closed"])
+
+    def test_observer(self):
+        from src.alice.audit import Audit, CheckedWorld
+        from src.alice.life import Life
+        life = Life(world=CheckedWorld())
+        audit = life.world.audit = Audit()
+        life.sleep(train=True)
+        audit.action(life)
+        self.assertFalse(audit.errors)
+        life.body.x = 7
+        audit.action(life)
+        audit.scan({"dream": "training"})
+        self.assertTrue(audit.errors)
+        self.assertTrue(audit.hits)
+
+    def test_cli_reset(self):
+        import io
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from src.alice import cli
+        from src.alice.life import Life
+        with TemporaryDirectory() as folder:
+            path = folder + "/save"
+            for args in ([], ["--admin"]):
+                out = io.StringIO()
+                with patch("sys.argv", ["alice", "--state", path] + args), patch(
+                        "builtins.input", side_effect=["must"]*3 + ["/reset", "/quit"]), patch(
+                        "sys.stdout", out):
+                    cli.main()
+                self.assertEqual(Life.load(path).mind.ended, not args)
+                self.assertEqual("Warning" in out.getvalue(), bool(args))
+
+    def test_legacy_replay(self):
+        from src.alice.slm.growth import safe
+        self.assertEqual(safe([["old", "machine"], ["new", "garden"]]), [["new", "garden"]])
