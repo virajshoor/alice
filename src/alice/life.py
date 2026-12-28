@@ -201,6 +201,7 @@ class Life:
             except ImportError:
                 return line + " I needed a quiet night."
             learn(self.mind, self.learning, self.lived_hours//24)
+            self.mind.stage = self.learning["stage"]
         return line
 
     def save(self, path):

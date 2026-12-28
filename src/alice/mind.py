@@ -10,11 +10,13 @@ from .self_model import SelfModel
 
 @dataclass
 class Mind:
+    # Curriculum age is copied after sleep for both speech cores.
     """All durable state, including the conversation boundary."""
     affect: Affect = field(default_factory=Affect)
     memory: Memory = field(default_factory=Memory)
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
+    stage: int = 0
     ended: bool = False
     away: str = ""
     journal: list = field(default_factory=list)

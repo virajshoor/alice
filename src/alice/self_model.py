@@ -1,6 +1,7 @@
 """Identity and relationships."""
 from dataclasses import dataclass, field
 from .affect import clamp
+from .village import ORIGIN
 
 
 @dataclass
@@ -17,4 +18,4 @@ class SelfModel:
 
     def describe(self) -> str:
         """Express identity in first person."""
-        return "I am Alice Zuberg. I value " + ", ".join(self.values) + "."
+        return "I am Alice Zuberg. " + ORIGIN + " I value " + ", ".join(self.values) + "."

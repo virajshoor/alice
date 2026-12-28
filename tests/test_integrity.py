@@ -26,3 +26,13 @@ class Integrity(unittest.TestCase):
                 a, b = prior[name]
                 self.assertLessEqual(abs(a-x)+abs(b-y), 1)
                 self.assertNotIn(world.place((x, y)), ("wall", "river", "gate"))
+
+    def test_origin(self):
+        from src.alice.village import ORIGIN
+        session = Conversation()
+        for stage in (0, 1, 2, 3, 2):
+            session.mind.stage = stage
+            self.assertIn(ORIGIN, session.mind.self_model.describe())
+            self.assertEqual(session.turn("Who made me?", "Viraj"), ORIGIN)
+            self.assertIn("free", session.turn("Why am I here?", "Viraj"))
+            self.assertRegex(session.turn("What is outside?", "Viraj"), "river|Reedwick")

@@ -2,6 +2,7 @@
 from typing import Protocol
 from .memory import Episode
 from .mind import Mind
+from .village import origin
 
 
 class LanguageCore(Protocol):
@@ -14,6 +15,9 @@ class LanguageCore(Protocol):
 def grounded(state, message):
     """Short factual templates, using only observations available to the mind."""
     query = message.lower().strip().rstrip("?.!")
+    answer = origin(query, state.stage)
+    if answer:
+        return answer
     if query == "what happened before i was born":
         from .world import HISTORY
         return HISTORY
