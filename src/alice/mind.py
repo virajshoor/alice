@@ -4,6 +4,7 @@ from time import time
 from .affect import Affect, clamp
 from .drives import Drives
 from .memory import Episode, Memory
+from .village import heard
 from .self_model import SelfModel
 
 
@@ -14,6 +15,7 @@ class Mind:
     memory: Memory = field(default_factory=Memory)
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
+    stage: int = 0
     ended: bool = False
     away: str = ""
     journal: list = field(default_factory=list)
@@ -116,6 +118,8 @@ class Mind:
 
     def experience(self, text: str, p: float, people: list[str]) -> None:
         """Store event polarity separately from accumulated affect."""
+        text = heard(text)
+        people = [heard(person) for person in people]
         now = time() if self.clock is None else self.clock
         self.tick(now)
         p = clamp(p)

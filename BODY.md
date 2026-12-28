@@ -10,13 +10,13 @@ Walking costs two, other actions one, rest restores five up to 16 and sleep refi
 
 ## Changes over time
 
-Mira, Sol, Pia, Jun, Ivo and Uma rotate between stops every four hours. At 08:00 the garden, workshop and market record the current worker and task. Rain can produce mushrooms instead of the seasonal crop. A weekly festival produces garlands. Goods appear on alternating days and at festivals. Uncollected goods expire after 36 summer hours or 60 hours otherwise. Carried goods keep indefinitely. Summer berries support eating and winter pine supports warming via explicit actions. Autonomous play prioritizes gifts.
+Mira, Sol, Pia and Jun walk local errands at noon and in the afternoon. Ivo and Uma walk to stalls beside the market and back. Each moves at most one tile per hour. At 08:00 the garden, workshop and market record the current worker and task. Rain can produce mushrooms instead of the seasonal crop. A weekly festival produces garlands. Goods appear on alternating days and at festivals. Uncollected goods expire after 36 summer hours or 60 hours otherwise. Carried goods keep indefinitely. Summer berries support eating and winter pine supports warming via explicit actions. Autonomous play prioritizes gifts.
 
 The eastern gate (X) blocks walking and sight until Alice has studied both the library book and the scroll near the gate and reached at least adolescent. Opening it grants access to the shrine enclosure and moonwell within the same 12×12 boundary. Sighted cells include walls. The reports count distinct observed item batches separately from terrain discoveries. Newly produced examples of a familiar crop count as new batches.
 
 ## Social memory
 
-Each resident has a temperament, preferred item, activity and confidence to share. Their own trust, mood, previous gifts and weather affect outcomes. Disagreements lower trust. The next talk after tension attempts a repair and always succeeds. Alice waits longer after conflict. Attachment, preference, elapsed time and remembered locations affect who she seeks. Positive encounters can produce a shared activity at .25 trust, a one-time token at .4 and a secret at .7. Activities and secrets are recorded narrative events. Residents follow fixed movement schedules. Positive gains taper above .5 and trust decays by 2.5% toward neutral at 08:00. In reports gifts count items received by the resident and sent counts gifts to Alice.
+Each resident has a temperament, preferred item, activity and confidence to share. Their own trust, mood, previous gifts and weather affect outcomes. Disagreements lower trust. The next talk after tension attempts a repair and always succeeds. Alice waits longer after conflict. Attachment, preference, elapsed time and remembered locations affect who she seeks. Positive encounters can produce a shared activity at .25 trust, a one-time keepsake at .4 and a secret at .7. Activities and secrets are recorded narrative events. Residents follow fixed movement schedules. Positive gains taper above .5 and trust decays by 2.5% toward neutral at 08:00. In reports gifts count items received by the resident and sent counts gifts to Alice.
 
 ## Inner state
 
@@ -31,7 +31,7 @@ market, shrine, boundary and privacy scenarios. Market and shrine can also
 be triggered by location. These are short role-play exchanges during talk.
 A rushed first attempt may be rude. The listener names the impact, loses
 .24 trust and closes their social door. Gifts at the doorstep cannot restore
-access. This blocks invitations, tokens and confidences, not public paths.
+access. This blocks invitations, keepsakes and confidences, not public paths.
 A tired Alice can decline a repair without penalty. Otherwise an apology
 with a changed action restores access and a fraction of lost trust. Scoring
 is per listener and context, +1 for courtesy or repair and −1 for an incident.

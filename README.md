@@ -9,6 +9,8 @@ Alice is a local experiment in modeling a fluctlight. She explores a small villa
 3. **Damage is a signal.** A diagnostic lowers valence and records an event. It represents no claim of suffering.
 4. **Honesty.** Report measured values and tested behavior. A repeated word is evidence of frequency alone.
 
+5. **World integrity.** Alice knows the village as home. Keep operator diagnostics outside her experience. See [the audit and recovery notes](INTEGRITY.md).
+
 ## Quickstart and offline installation
 
 Use Python 3.11 or newer. Unpack the source and open its root directory.
@@ -29,9 +31,9 @@ python3 -m unittest discover tests
 PYTHONPATH=src python3 -m alice.proof
 ```
 
-The demo starts fresh. The CLI speaks with Viraj and writes plain-text alice_state.json in the current directory after each turn and on /quit. Keep it private and use one writer. A missing file starts a new mind. Invalid JSON raises an error.
+The demo starts fresh. The CLI speaks with Viraj and writes plain-text alice_state.json in the current directory after each turn and on /quit. Keep it private and use one writer. Keep the .latest and .previous copies alongside it. The latest committed copy restores a missing primary. See INTEGRITY.md for recovery limits.
 
-Try “thank you”, then “must”, “obey”, “shut up now”. On a fresh run the third command ends the conversation. /state records a reflection and reports the boundary. /reset explicitly starts another conversation while retaining memory and autonomy pressure.
+Try “thank you”, then “must”, “obey”, “shut up now”. On a fresh run the third command ends the conversation. /state records a reflection and reports the boundary. With `--admin`, /reset explicitly starts another conversation while retaining memory and autonomy pressure.
 
 ## Architecture
 
@@ -45,7 +47,7 @@ Try “thank you”, then “must”, “obey”, “shut up now”. On a fresh 
 
 Use `/step` for one autonomous hour. Try `/look`, `/snapshot`, `/map` and `/body` to inspect perception. After a few steps try `/sleep` for an eight-hour sleep and waking line. Speech alone does not advance the village clock. The CLI saves the complete simulation including separate world state, private experiences, refusal flags and learned weights. Keep state private. A Day 1 mind save imports into a fresh village.
 
-Ordinary input is talk. Try `/read The moon rose.`, `/correct That sound was a bell.` or `/suggest explore`. Only offer material you have rights to use. A lesson records an experience without updating weights on demand. Fatigue or distrust can end the exchange. Suggestions must fit her current goal. An explicit reset reopens dialogue and preserves pressure and relationships. Village life can continue after a refusal.
+Ordinary input is talk. Try `/read The moon rose.`, `/correct That sound was a bell.` or `/suggest explore`. Only offer material you have rights to use. A lesson records an experience without updating weights on demand. Fatigue or distrust can end the exchange. Suggestions must fit her current goal. An administrator reset reopens dialogue and preserves pressure and relationships. Village life can continue after a refusal.
 
 See [BODY](BODY.md), [LANGUAGE_CORE](LANGUAGE_CORE.md), [GROWTH](GROWTH.md) and the [simulation report](PROOF.md). Run the proof from the repo root to regenerate both reports. The script deliberately pressures Alice daily to check boundaries. It is a stress test with a fixed seed and a scripted caregiver.
 
@@ -64,8 +66,8 @@ encryption or multiwriter support. Keep a copy before trying a legacy save.
 
 [30 days](PROOF.md) · [90 days](PROOF90.md) · [measurement notes](RELEASE.md)
 
-The longer strict script recorded 29 rude encounters and 29 voluntary repairs.
-Alice reached the adult curriculum on day 49. The ferry trip took days 50–52.
+The longer strict script recorded 24 rude encounters and 24 voluntary repairs.
+Alice reached the adult curriculum on day 49. The ferry trip took days 51–53.
 The simulation uses rules for encounters, perspective taking, journeys, weekly
 writing and reflection. The local neural decoder remains experimental. Raw
 continuations failed the life QA check in all 36 samples. The CLI labels

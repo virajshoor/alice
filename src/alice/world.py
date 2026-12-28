@@ -7,6 +7,14 @@ PLACES = {(0, 0): "room", (2, 0): "garden", (2, 2): "library", (0, 2): "workshop
           (8, 5): "market", (10, 10): "shrine", (11, 0): "hollow", (0, 11): "grotto"}
 NAMES = ("Mira", "Sol", "Pia", "Jun", "Ivo", "Uma")
 STOPS = [(2, 0), (2, 2), (0, 2), (8, 5), (8, 10), (9, 2)]
+# Each worker walks one tile out and back, returning for the morning shift.
+ERRANDS = [(2, 1), (1, 2), (0, 3), (7, 5), (8, 11), (9, 3)]
+PASTS = dict(zip(NAMES, (
+    "Mira saved the first garden seeds.", "Sol lit the library lamps.",
+    "Pia carved the workshop door.", "Jun helped build the market stalls.",
+    "Ivo marked the path to the gate.", "Uma knew the old forest trails.")))
+HISTORY = ("Before I was born, the villagers built the bridge and traded "
+           "with Reedwick by ferry. " + " ".join(PASTS.values()))
 USES = {"book": "read", "flower": "give", "cup": "give", "apple": "give",
         "scroll": "read", "shell": "give"}
 
@@ -77,7 +85,13 @@ class World:
 
     @property
     def villagers(self):
-        return {STOPS[(self.hour//4+i) % 6]: name for i, name in enumerate(NAMES)}
+        route = ERRANDS if self.hour % 24 in (12, 13, 16, 17) else STOPS
+        positions = list(route)
+        # Ivo and Uma walk to neighbouring stalls for the afternoon market.
+        distance = max(0, min(4, self.hour % 24 - 8, 22 - self.hour % 24))
+        positions[4] = (8, 10 - distance)
+        positions[5] = (9, 2 + min(3, distance))
+        return dict(zip(positions, NAMES))
 
     def place(self, pos):
         x, y = pos

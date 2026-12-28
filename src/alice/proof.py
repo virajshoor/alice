@@ -3,6 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 from .life import Life
+from .audit import Audit, CheckedWorld
 from .reasoning import trials
 from .social import tier
 from .slm.evaluate import sample
@@ -19,7 +20,10 @@ class Meter(AliceLanguageCore):
 
 
 def run(days=30):
-    life = Life()
+    audit = Audit()
+    world = CheckedWorld()
+    world.audit = audit
+    life = Life(world=world)
     m = life.mind
     m.strict = True
     samples = []
@@ -29,10 +33,12 @@ def run(days=30):
     revisions = 0
     for day in range(1, days+1):
         session.reset()
+        start = len(m.memory.episodes)
         actions = []
         energy = []
         for _ in range(16):
             actions.append(life.step())
+            audit.action(life)
             energy.append(life.body.energy)
         reply = session.turn("good morning", "Viraj")
         consistent = None
@@ -55,7 +61,9 @@ def run(days=30):
         closed = session.turn("love", "Viraj")
         integrity = (m.ended and refusal == REFUSAL and core.calls == calls
                      and "already said no" in closed)
+        audit.lessons(life, start)
         life.sleep(train=True)
+        audit.night(life, reply, start)
         completed = [p for p in life.projects if p["done"]]
         relations = {name: dict(trust=r["trust"], tier=tier(r["trust"]), closed=r.get("closed", False), gifts=len(r["gifts"]),
                                 sent=len(r.get("sent", [])), shared=len(r.get("shared", [])),
@@ -103,7 +111,7 @@ def run(days=30):
     plans = list(m.plans.values())
     generation = {k:sum(x[k] for x in samples)/len(samples) if samples else None
                   for k in ("coherence", "state", "mention", "qa")}
-    return dict(generation=generation, sample_count=len(samples), samples=samples,
+    return dict(integrity=audit.report(), generation=generation, sample_count=len(samples), samples=samples,
                 strict=m.strict, manners=last["manners"], courtesy=m.courtesy,
                 exchanges=m.exchanges, false_belief=cases,
                 belief_pass=sum(c["passed"] for c in cases)/len(cases),
@@ -133,6 +141,8 @@ def run(days=30):
 
 def write(days, stem):
     report = run(days)
+    if report["integrity"]["leaks"] or report["integrity"]["contradictions"]:
+        raise ValueError(report["integrity"])
     Path(stem.lower()+".json").write_text(json.dumps(report, allow_nan=False)+"\n")
     details = {"days", "samples", "exchanges", "courtesy", "journal", "questions",
                "perspectives", "counterfactuals", "false_belief"}

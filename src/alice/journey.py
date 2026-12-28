@@ -51,7 +51,7 @@ class Journey:
                 else:
                     self.location = "home"
                     visit["return"] = day
-            line = "I travelled by ferry to " + ("Reedwick." if action == "outbound" else "the market.")
+            line = ("I sailed toward " if self.elapsed else "I arrived at ") + ("Reedwick." if action == "outbound" else "the market.")
         elif action in STOPS:
             self.location = "Reedwick "+action
             line = "I walked to "+self.location+"."

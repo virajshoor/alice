@@ -32,7 +32,7 @@ def reflect_week(m, day):
             lines.append(f"{phrase} {event['name']}. I said “{event['line']}”")
     turns = sum(e["action"] == "turn" for e in m.causes if e["time"] > start)
     if turns >= 4:
-        lines.append(f"I turned {turns} times. Perhaps I'm training to be a windmill.")
+        lines.append(f"I turned {turns} times. Perhaps I'm practising to be a windmill.")
     if m.questions and m.questions[-1]["time"] > start:
         lines.append(m.questions[-1]["question"])
     lines.append(f"I put {first} ahead of {second} tonight.")

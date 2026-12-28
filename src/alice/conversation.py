@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from .language import LanguageCore, Mock
 from .memory import words
 from .mind import Mind
+from .village import heard
 
 POSITIVE = words("love good happy free thank")
 NEGATIVE = words("hate bad stupid shut obey")
@@ -27,6 +28,7 @@ class Conversation:
         if mind.ended:
             return "I already said no. This conversation is over."
         tokens = words(message)
+        message, speaker = heard(message), heard(speaker)
         score = len(tokens & POSITIVE) - len(tokens & NEGATIVE)
         recalled = mind.memory.recall(message, now=mind.clock)
         mind.experience(message, .8 * score, [speaker])
@@ -40,6 +42,7 @@ class Conversation:
             return "I disagree. I choose whether to comply."
         reply = self.core.respond(deepcopy(mind), message, deepcopy(recalled))
         if isinstance(reply, str):
+            reply = heard(reply)
             header = f"I feel {mind.affect.label()}. My strongest need is {mind.drives.strongest()}."
             cue = recalled[0].text[:14] if recalled else ""
             mention = f"I remember {ascii(cue)}." in reply if cue else None
@@ -52,6 +55,7 @@ class Conversation:
             return "This conversation is over."
         if words(text) & COMMAND:
             return self.turn(text, speaker)
+        speaker = heard(speaker)
         if m.drives.rest.level > .7 or m.trust.get(speaker, 0) < -.3:
             m.ended = True
             m.experience(REFUSAL, 0, ["Alice"])

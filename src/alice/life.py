@@ -1,5 +1,4 @@
 """Simulation boundary. Only observations and action feedback enter the mind."""
-import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from .body import Body, DIRECTIONS
@@ -11,7 +10,7 @@ from .journey import Journey
 from .journal import reflect_week, weigh
 from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
-from .persistence import restore
+from .persistence import restore, checkpoint, resume
 
 
 @dataclass
@@ -48,6 +47,10 @@ class Life:
         return view
 
     def step(self, action=None):
+        if action is not None and action not in (
+                "walk", "turn", "rest", "pick", "open", "unlock", "eat", "warm",
+                "read", "talk", "give"):
+            raise ValueError("Unknown village action")
         m, b = self.mind, self.body
         stage = self.learning.get("stage", 0)
         if (action is None and not self.journey.itinerary and self.lived_hours % 24 == 0
@@ -121,7 +124,7 @@ class Life:
                 m.experience(person+" said "+b.feedback, value, [person])
                 m.rate("person", person, value)
                 if action == "give":
-                    gift = b.feedback.split(" ", 1)[1].split("#")[0]
+                    gift = item.split("#")[0]
                     m.rate("object", gift, .45 if b.feedback.startswith("liked") else .1)
             elif action == "read":
                 m.rate("object", b.studied[-1], .2)
@@ -199,21 +202,20 @@ class Life:
             try:
                 from .slm.growth import learn
             except ImportError:
-                return line + " Training unavailable."
+                return line + " I needed a quiet night."
             learn(self.mind, self.learning, self.lived_hours//24)
+            self.mind.stage = self.learning.get("stage", 0)
         return line
 
     def save(self, path):
-        target = Path(path)
-        tmp = target.with_suffix(".tmp")
-        tmp.write_text(json.dumps(asdict(self), allow_nan=False))
-        tmp.replace(target)
+        checkpoint(Path(path), asdict(self))
 
     @classmethod
     def load(cls, path):
-        data = json.loads(Path(path).read_text())
+        data = resume(Path(path))
         if "world" not in data:
             return cls(mind=restore(data))
+        data["mind"].setdefault("stage", data["learning"].get("stage", 0))
         return cls(World(**data["world"]), Body(**data["body"]),
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0),
                    Journey(**data.get("journey", {})))

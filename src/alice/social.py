@@ -57,8 +57,8 @@ def encounter(world, name, gift=None):
                 record["shared"].append([world.hour, activity])
                 outcome.append("we chose to "+activity)
             if record["trust"] >= .4 and not record["sent"]:
-                record["sent"].append(name+" token")
-                outcome.append("offered a token")
+                record["sent"].append(name+" keepsake")
+                outcome.append("offered a keepsake")
             if record["trust"] >= .7 and not record["told"]:
                 record["told"] = True
                 outcome.append("confided in me privately")
