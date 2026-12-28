@@ -16,6 +16,8 @@ class Life:
     mind: Mind = field(default_factory=Mind)
     learning: dict = field(default_factory=dict)
 
+    lived_hours: int = 0
+
     def __post_init__(self):
         m = self.mind
         if m.clock is None:
@@ -51,6 +53,7 @@ class Life:
         return action, ok
 
     def advance(self, hours):
+        self.lived_hours += hours
         self.world.hour += hours
         self.mind.clock += hours*3600
         self.mind.tick(self.mind.clock)
@@ -64,7 +67,7 @@ class Life:
                 from .slm.growth import learn
             except ImportError:
                 return line + " Training unavailable."
-            learn(self.mind, self.learning)
+            learn(self.mind, self.learning, self.lived_hours//24)
         return line
 
     def save(self, path):
@@ -79,7 +82,7 @@ class Life:
         if "world" not in data:
             return cls(mind=restore(data))
         return cls(World(**data["world"]), Body(**data["body"]),
-                   restore(data["mind"]), data["learning"])
+                   restore(data["mind"]), data["learning"], data.get("lived_hours", 0))
 
 
 def decide(view, mind, goal):

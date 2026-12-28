@@ -40,3 +40,18 @@ class Development(unittest.TestCase):
         for i in (0, 42, 45, 49):
             self.assertIn(rows[i], sample)
         self.assertIn(["original", "b"], sample)
+
+    def test_transition(self):
+        for stage, gate in enumerate(g.GATES):
+            args = list(gate)
+            self.assertEqual(g.transition(stage, *args, False), stage+1)
+            for index in range(5):
+                failed = args.copy()
+                failed[index] += .1 if index == 2 else -.1
+                self.assertLessEqual(g.transition(stage, *failed, False), stage)
+            self.assertEqual(g.transition(stage+1, 0, 0, 9, 0, 0, True), stage)
+
+    def test_infant(self):
+        m = Life().mind
+        m.experience("private lesson", .2, ["Mira"])
+        self.assertEqual(g.curriculum(m, 0, 0)[0][1], "Alice felt calm. Rest with Mira.")

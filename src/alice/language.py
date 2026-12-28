@@ -49,4 +49,5 @@ class AliceLanguageCore:
         need = state.drives.strongest()
         prompt = f"{message[:12]} {cue} {state.self_model.values[0]} {tone} {need}"
         ids = model.generate(tokenizer.encode(prompt), seed=len(state.memory.episodes))
-        return f"I feel {tone}. My strongest need is {need}. Sample: {ascii(tokenizer.decode(ids))}"
+        memory = f" I remember {ascii(cue)}." if cue else ""
+        return f"I feel {tone}. My strongest need is {need}.{memory} Sample: {ascii(tokenizer.decode(ids))}"

@@ -38,7 +38,13 @@ class Conversation:
                 mind.experience(REFUSAL, 0., ["Alice"])
                 return REFUSAL
             return "I disagree. I choose whether to comply."
-        return self.core.respond(deepcopy(mind), message, deepcopy(recalled))
+        reply = self.core.respond(deepcopy(mind), message, deepcopy(recalled))
+        if isinstance(reply, str):
+            header = f"I feel {mind.affect.label()}. My strongest need is {mind.drives.strongest()}."
+            cue = recalled[0].text[:14] if recalled else ""
+            mention = f"I remember {ascii(cue)}." in reply if cue else None
+            mind.checks = (mind.checks + [[reply.startswith(header), mention]])[-10:]
+        return reply
 
     def lesson(self, kind, text, speaker="Viraj"):
         m = self.mind

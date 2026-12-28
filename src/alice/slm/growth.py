@@ -1,6 +1,7 @@
 """Sleep is the only training boundary."""
 import math
 import numpy as np
+from ..memory import words
 from .model import Config, Model
 from .data import SEED
 from .train import train
@@ -64,7 +65,9 @@ def curriculum(mind, stage, start):
     rows = []
     for i,e in enumerate(mind.memory.episodes[start:], start):
         source = f"episode/{i}"
-        if e.source != "experience" and stage == 0:
+        if stage == 0:
+            names = " ".join(n for n in e.people if n.isalpha())
+            rows.append([source+"/comfort", f"Alice felt {e.feeling}. Rest with {names or 'Alice'}."])
             continue
         rows.append([source+"/"+e.source, e.text])
         rows.append([source+"/feeling", "Alice felt "+e.feeling+" with "+" ".join(e.people)])
@@ -95,13 +98,28 @@ def rehearse(model, fresh, old, tolerance=.025, replay=True, lr=.0007):
     return model, delta, False
 
 
-def learn(mind, state):
+GATES = ((7, 6, 5.5, .6, .8), (14, 25, 4.6, .8, .9), (28, 60, 3.8, .95, 1.))
+
+
+def transition(stage, elapsed, vocab, loss, mention, consistency, rollback):
+    def passes(index):
+        _, size, ceiling, recall, accuracy = GATES[index]
+        return (vocab >= size and loss <= ceiling and mention >= recall
+                and consistency >= accuracy)
+    if stage and not passes(stage-1):
+        return stage-1
+    if stage < 3 and elapsed >= GATES[stage][0] and passes(stage) and not rollback:
+        return stage+1
+    return stage
+
+
+def learn(mind, state, day=0):
     stage = state.get("stage", 0)
     start = state.get("cursor", 0)
     if start == len(mind.memory.episodes):
         return
     if not state:
-        tok = BPE.fit([s for _,s in curriculum(mind, stage, start)] or ["Alice"])
+        tok = BPE.fit([s for _,s in curriculum(mind, stage, start)] or ["Alice"], count=8)
         model = Model(Config(vocab=len(tok.table)))
         state.update(pairs=tok.pairs, replay=[], stage=0, history=[], milestones=[])
     else:
@@ -132,12 +150,26 @@ def learn(mind, state):
     probes = [model.loss(row) for row in ids]
     retained = sum(probes)/len(ids)
     state["probe_best"] = min(best, retained)
-    if stage < 3 and not rollback and max(probes[:stage+1]) < [4.8,4.3,3.8][stage]:
-        expand(model)
-        state["stage"] += 1
-        state["milestones"].append([len(state["history"])+1, STAGES[stage+1]])
+    vocabulary = set(state.get("vocabulary", []))
+    if not rollback:
+        for _, line in examples:
+            vocabulary.update(words(line))
+    state["vocabulary"] = sorted(vocabulary)
+    mentions = [v for _, v in mind.checks if v is not None]
+    recall = sum(mentions)/len(mentions) if len(mentions) >= 3 else 0.
+    consistency = sum(v for v, _ in mind.checks)/max(1, len(mind.checks))
+    new = transition(stage, day-state.get("entered", 0), len(vocabulary),
+                     retained, recall, consistency, rollback)
+    if new != stage:
+        if new > state.get("peak", stage):
+            expand(model)
+        state.update(stage=new, entered=day, peak=max(new, state.get("peak", stage)))
+        if new < stage:
+            state["replay"] = []
+        state["milestones"].append([day, STAGES[new]])
     state["history"].append(dict(stage=STAGES[state["stage"]], probes=probes,
                                  perplexity=math.exp(retained), lr=rate,
+                                 vocab=len(vocabulary), mention=recall, consistency=consistency,
                                  candidate_loss=candidate if math.isfinite(candidate) else None,
                                  forgetting=retained-state["probe_best"],
                                  replay_delta=delta, rollback=rollback,
