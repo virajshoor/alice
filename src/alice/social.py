@@ -18,6 +18,12 @@ def encounter(world, name, gift=None):
     record.update(personality=trait, preference=favourite)
     weather = world.conditions[1]
     outcome = []
+    if record.get("closed"):
+        if gift:
+            record["gifts"].append(gift)
+            return "received "+gift+" outside, no invitation"
+        record["conversations"].append([world.hour, "Alice", "no invitation"])
+        return "no invitation"
     if gift:
         record["gifts"].append(gift)
         liked = gift.split("#")[0] == favourite
@@ -50,7 +56,7 @@ def encounter(world, name, gift=None):
                 outcome.append("offered a token")
             if record["trust"] >= .7 and not record["told"]:
                 record["told"] = True
-                outcome.append("confided that "+secret)
+                outcome.append("confided in me privately")
         talks.append([world.hour, "Alice", "; ".join(outcome)])
     record["trust"] = max(-1., min(1., record["trust"] + gain))
     record["mood"] = .5*record["mood"] + gain - (.18 if weather == "rain" else 0)
