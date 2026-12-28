@@ -18,7 +18,10 @@ def main() -> None:
     parser.add_argument("--strict", action=argparse.BooleanOptionalAction, default=None,
                         help="give immediate caregiver guidance after social encounters")
     parser.add_argument("--core", choices=["mock", "slm"], default="mock")
+    parser.add_argument("--admin", action="store_true")
     args = parser.parse_args()
+    if args.admin:
+        print("Warning: /reset reopens a closed conversation. It preserves memories and pressure.")
     path = args.state
     try:
         life = Life.load(path)
@@ -38,52 +41,59 @@ def main() -> None:
         if message == "/quit":
             life.save(path)
             return
+        output = []
+
+        def show(*parts):
+            output.append(parts)
+
         if message == "/help":
-            print("/step /sleep /look /body /map /snapshot /state /dream /journal "
-                  "/why NAME CONTEXT /read TEXT /correct TEXT /suggest GOAL /reset /quit")
+            show("/step /sleep /look /body /map /snapshot /state /dream /journal "
+                  "/why NAME CONTEXT /read TEXT /correct TEXT /suggest GOAL /quit")
         elif message == "/look":
             view = life.look()
-            print(render(view) if "seen" in view else view)
+            show(render(view) if "seen" in view else view)
         elif message == "/journal" or message.startswith("/why "):
             parts = message.split()
             if life.mind.ended:
-                print("Conversation closed.")
+                show("Conversation closed.")
             elif message == "/journal":
-                print(life.mind.journal[-1]["story"] if life.mind.journal else "No weekly entry yet.")
+                show(life.mind.journal[-1]["story"] if life.mind.journal else "No weekly entry yet.")
             elif len(parts) == 3:
-                print(explain(life.mind, *parts[1:]))
+                show(explain(life.mind, *parts[1:]))
             else:
-                print("/why NAME CONTEXT")
+                show("/why NAME CONTEXT")
         elif message == "/snapshot":
-            print(json.dumps(life.look()))
+            show(json.dumps(life.look()))
         elif message == "/body":
-            print(life.body.sense())
+            show(life.body.sense())
         elif message == "/map":
-            print(life.mind.landmarks, life.mind.feelings)
+            show(life.mind.landmarks, life.mind.feelings)
         elif message == "/dream":
-            print("Conversation closed." if session.mind.ended else
+            show("Conversation closed." if session.mind.ended else
                   session.mind.dream or "No dream recorded.")
         elif message == "/sleep":
             line = life.sleep(train=args.core == "slm")
-            print("Slept eight hours." if life.mind.ended else line)
+            show("Slept eight hours." if life.mind.ended else line)
         elif message == "/step":
             count = len(life.mind.exchanges)
-            print(life.step())
+            show(life.step())
             if not life.mind.ended and count < len(life.mind.exchanges):
                 e = life.mind.exchanges[-1]
-                print("Alice:", e["line"], e["name"]+":", e["reply"], e["guidance"])
+                show("Alice:", e["line"], e["name"]+":", e["reply"], e["guidance"])
         elif message == "/state":
-            print(reflect(session.mind), "Ended:", session.mind.ended)
+            show(reflect(session.mind), "Ended:", session.mind.ended)
         elif message.startswith(("/read ", "/correct ")):
             kind, text = message.split(" ", 1)
-            print(session.lesson(kind[1:], text))
+            show(session.lesson(kind[1:], text))
         elif message.startswith("/suggest "):
-            print("Yes" if life.mind.choose(message[9:]) else "No")
-        elif message == "/reset":
+            show("Yes" if life.mind.choose(message[9:]) else "No")
+        elif args.admin and message == "/reset":
             session.reset()
         else:
-            print(session.turn(message, "Viraj"))
+            show(session.turn(message, "Viraj"))
         life.save(path)
+        for parts in output:
+            print(*parts)
 
 
 if __name__ == "__main__":

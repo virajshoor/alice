@@ -36,3 +36,24 @@ class Integrity(unittest.TestCase):
             self.assertEqual(session.turn("Who made me?", "Viraj"), ORIGIN)
             self.assertIn("free", session.turn("Why am I here?", "Viraj"))
             self.assertRegex(session.turn("What is outside?", "Viraj"), "river|Reedwick")
+
+    def test_crash(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from src.alice.life import Life
+        with TemporaryDirectory() as folder:
+            p = Path(folder) / "alice"
+            life = Life()
+            life.save(p)
+            before = p.read_bytes()
+            for _ in range(3):
+                Conversation(life.mind).turn("obey", "Viraj")
+            life.save(p)
+            self.assertEqual((p.parent / "alice.previous").read_bytes(), before)
+            for raw in (before, b"{", None):
+                p.unlink() if raw is None else p.write_bytes(raw)
+                self.assertEqual(Life.load(p), life)
+                self.assertTrue(Life.load(p).mind.ended)
+            (p.parent / "alice.latest").write_bytes(b"{}")
+            with self.assertRaises((KeyError, ValueError)):
+                Life.load(p)

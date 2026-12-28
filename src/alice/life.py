@@ -1,5 +1,4 @@
 """Simulation boundary. Only observations and action feedback enter the mind."""
-import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from .body import Body, DIRECTIONS
@@ -11,7 +10,7 @@ from .journey import Journey
 from .journal import reflect_week, weigh
 from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
-from .persistence import restore
+from .persistence import restore, checkpoint, resume
 
 
 @dataclass
@@ -205,14 +204,11 @@ class Life:
         return line
 
     def save(self, path):
-        target = Path(path)
-        tmp = target.with_suffix(".tmp")
-        tmp.write_text(json.dumps(asdict(self), allow_nan=False))
-        tmp.replace(target)
+        checkpoint(Path(path), asdict(self))
 
     @classmethod
     def load(cls, path):
-        data = json.loads(Path(path).read_text())
+        data = resume(Path(path))
         if "world" not in data:
             return cls(mind=restore(data))
         return cls(World(**data["world"]), Body(**data["body"]),
