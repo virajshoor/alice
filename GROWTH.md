@@ -1,6 +1,18 @@
 # Sleep training and stage changes
 
-Fresh simulations fit up to eight BPE merges on infant examples. Infant rows contain Alice's name, feeling, rest and alphabetic participant names. Child adds raw experiences, dialogue and lessons. Adolescent adds narrative and beliefs. Adult adds three original seed lines. Each row retains its source. Encoded training sequences stop at 97 tokens.
+Fresh simulations fit up to eight BPE merges on infant examples. Infant rows contain Alice's name, feeling, rest and alphabetic participant names. Child adds raw experiences, dialogue and lessons. Adolescent adds narrative and beliefs. Adult adds three original seed lines. Each row retains its source. Fresh configurations truncate to 161 tokens. From child onward each sleep
+also includes 24 original lines written for this repository, identified by
+original/1.0/topic in slm/data.py. No external corpus. The older three
+original lines remain adult-only. Local lesson rights remain with the caller.
+
+At each new peak, fit up to 16 further merges on eligible rows and replay.
+Keep all old IDs and weights, initialize added input and output vectors from
+their parents and subtract six from new logits as a fixed rarity prior.
+The extended candidate must still pass the probe and replay budgets and
+the promotion ceiling. Rejection leaves the previous alphabet. Freeze the
+initial segmentation for validation across all sleeps and mix that encoding
+back into training on alternating fresh rows. Probe scoring uses the full
+current softmax. Gate-day paired losses use pre-extension segmentation.
 
 The 20 original sentences in slm/growth.py are validation data. A case-insensitive substring filter excludes them from curriculum and replay, including echoed lessons. They guide checkpoint selection and gates, so an independent test set is still needed to estimate generalization. PPL is exp(mean sentence cross entropy), with equal weight per sentence. Day 2 used a different tokenizer and one sentence. The two absolute scores are not comparable.
 
