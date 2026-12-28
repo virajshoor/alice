@@ -1,6 +1,7 @@
 """Raw continuations only. Surface checks are not semantic judgments."""
 from ..memory import words
 from .model import Model
+from .phrase import constrained
 from .tokenizer import BPE
 
 TONES = words("joyful content distressed sad alert sleepy calm")
@@ -34,6 +35,7 @@ def sample(life):
         prompt = f"{memory[:60]} I feel {tone}. {question} I"
         for seed in range(3):
             raw = tok.decode(model.generate(tok.encode(prompt), 24, seed))
-            rows.append(dict(prompt=prompt, expected=answer, seed=seed, raw=raw,
+            reading = constrained(model, tok, prompt, seed) if life.learning["stage"] else None
+            rows.append(dict(reading=reading, prompt=prompt, expected=answer, seed=seed, raw=raw,
                              **assess(raw, tone, memory[:60], answer)))
     return rows

@@ -22,3 +22,10 @@ affect among known labels. Mention requires a shared word of five or more letter
 QA checks an answer token against name, affect, location or strongest need.
 These overlap measures can reward copying or contradictions. Neither prompts
 nor training are blind to Alice's name. Inspect every sample in the JSON.
+
+In the CLI, exact factual questions can trigger grounded templates. From
+child onward the alternative reading exercise samples among continuations
+allowed by adjacent words in the original lessons. It may repeat a lesson
+or combine fragments nonsensically. The displayed initial I is supplied.
+The proof stores these suffixes under reading and never counts them as raw
+continuations. The same restriction applies to state templates.

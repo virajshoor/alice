@@ -16,10 +16,38 @@ The eastern gate (X) blocks walking and sight until Alice has studied both the l
 
 ## Social memory
 
-Each resident has a temperament, preferred item, activity and confidence to share. Their own trust, mood, previous gifts and weather affect outcomes. Disagreements lower trust. The next talk after tension attempts a repair and always succeeds. Alice waits longer after conflict. Attachment, preference, elapsed time and remembered locations affect who she seeks. Positive encounters can produce a shared activity at .25 trust, a one-time token at .4 and a secret at .7. Activities and secrets are recorded narrative events. Residents follow fixed movement schedules and trust can saturate. In reports gifts count items received by the resident and sent counts gifts to Alice.
+Each resident has a temperament, preferred item, activity and confidence to share. Their own trust, mood, previous gifts and weather affect outcomes. Disagreements lower trust. The next talk after tension attempts a repair and always succeeds. Alice waits longer after conflict. Attachment, preference, elapsed time and remembered locations affect who she seeks. Positive encounters can produce a shared activity at .25 trust, a one-time token at .4 and a secret at .7. Activities and secrets are recorded narrative events. Residents follow fixed movement schedules. Positive gains taper above .5 and trust decays by 2.5% toward neutral at 08:00. In reports gifts count items received by the resident and sent counts gifts to Alice.
 
 ## Inner state
 
 An action without new cells or items adds .08 boredom up to one and raises curiosity. Above .6, unknown edges outrank ordinary errands. Discovery clears boredom. Dreams join two distinct salient experience texts from the last 48 episodes with a template. Waking reports are private simulation output. The dream command respects conversation closure.
 
 The observation ledger revises availability of goods and passage status on new sensory evidence. JSON preserves the previous and replacement values with simulation time. Recurring-word beliefs remain separate. Favourites rank accumulated appraisal divided by observation count plus two, with totals and counts reported. Place evidence comes from sensed cues, person evidence from encounters and object evidence from reading and gifts. These measures describe model state only.
+
+## 1.0 social and travel rules
+
+Manners practice rotates through greeting, request, thanks, turn, table,
+market, shrine, boundary and privacy scenarios. Market and shrine can also
+be triggered by location. These are short role-play exchanges during talk.
+A rushed first attempt may be rude. The listener names the impact, loses
+.24 trust and closes their social door. Gifts at the doorstep cannot restore
+access. This blocks invitations, tokens and confidences, not public paths.
+A tired Alice can decline a repair without penalty. Otherwise an apology
+with a changed action restores access and a fraction of lost trust. Scoring
+is per listener and context, +1 for courtesy or repair and −1 for an incident.
+Later choices consult that history. Strict guidance is advisory. Neither
+advice nor a kindness score overrides a conversational refusal. Ordinary
+disagreements and their repairs still have separate counters.
+
+Resident tiers progress from guarded below zero through neighbour, companion
+(.25), friend (.4) and confidant (.7). Exact secrets stay in resident profiles.
+The mind records only the fact of a confidence. A witnessed object location
+remains in each observer model until fresh evidence. Inferred upset and past
+tension select a suggested empathetic response in the exchange log.
+
+An adult heads to the market and boards on a rested day boundary. The
+Reedwick itinerary uses a separate linear view. The home map stays at 144
+cells and keeps ticking in the background. Each crossing takes 16 action
+hours. Between crossings, Alice visits a workshop, school, allotment and
+post house. The teaching step requires the basket. These are scripted
+milestones on a single visit. There is no second free-roaming map.
