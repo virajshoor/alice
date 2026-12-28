@@ -95,3 +95,31 @@ class Development(unittest.TestCase):
             replay = g.stratify(replay + [[f"episode/{day}/experience", "a"]], m.memory.episodes, 6)
         self.assertIn(["episode/0/experience", "a"], replay)
         self.assertIn(["episode/19/experience", "a"], replay)
+
+    def test_quarter(self):
+        from src.alice.proof import run
+        report = run(90)
+        self.assertEqual(len(report["days"]), 90)
+        self.assertEqual(report["refusal_integrity"], 1.)
+        self.assertEqual(report["state_header"], 1.)
+        self.assertEqual(report["days"][0]["stage"], "infant")
+        stage = entered = visited = 0
+        for row in report["days"]:
+            new = g.STAGES.index(row["stage"])
+            self.assertLessEqual(abs(stage-new), 1)
+            if new > stage:
+                self.assertGreaterEqual(row["day"]-entered, g.GATES[stage][0])
+                self.assertFalse(row["rollback"])
+            if stage != new:
+                entered, stage = row["day"], new
+            self.assertLessEqual(row["forgetting"], .08000001)
+            self.assertEqual(len(row["probes"]), 20)
+            self.assertTrue(visited <= row["tiles"] <= row["discovered"] <= 144)
+            visited = row["tiles"]
+            self.assertTrue(0 <= row["min_energy"] <= row["energy"] == 16)
+        self.assertGreater(visited, 100)
+        self.assertEqual(set(report["objectives"]),
+                         {"fetch", "deliver", "learn", "explore", "befriend"})
+        self.assertGreaterEqual(min(map(int, report["depths"])), 2)
+        self.assertEqual(len(report["relationships"]), 6)
+        self.assertTrue(all(r["talks"] for r in report["relationships"].values()))

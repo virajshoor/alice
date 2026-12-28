@@ -1,42 +1,120 @@
-# Thirty simulated days
+# 30 simulated days
 
-`{"milestones": [[1, "child"]], "refusal_integrity": 1.0, "state_header": 1.0, "mean_forgetting": 0.0}`
+## Summary
 
-Each row follows 16 autonomous actions, caregiver contact and eight hours of sleep.
-State consistency measures the deterministic header on 29 trained turns.
-Probe PPL uses one separate sentence. Replay loss change is candidate minus prior CE.
-Forgetting is excess CE above the best retained checkpoint on the first eight examples.
-Moves and distinct tiles are cumulative. See proof.json for individual observations.
+```json
+{
+  "min_ppl": 34.35580225584464,
+  "final_ppl": 34.85496941774587,
+  "drift": 0.014529340871855645,
+  "rollbacks": 4,
+  "tiles": 121,
+  "discovered": 144,
+  "relationships": {
+    "Mira": {
+      "trust": 0.2,
+      "gifts": [],
+      "talks": 2
+    },
+    "Sol": {
+      "trust": 0.2,
+      "gifts": [],
+      "talks": 2
+    },
+    "Pia": {
+      "trust": 0.1,
+      "gifts": [],
+      "talks": 1
+    },
+    "Jun": {
+      "trust": 0.7,
+      "gifts": [
+        "cup",
+        "flower"
+      ],
+      "talks": 2
+    },
+    "Ivo": {
+      "trust": 0.44999999999999996,
+      "gifts": [
+        "apple"
+      ],
+      "talks": 2
+    },
+    "Uma": {
+      "trust": 0.44999999999999996,
+      "gifts": [
+        "shell"
+      ],
+      "talks": 2
+    }
+  },
+  "objectives": {
+    "fetch": 6,
+    "explore": 120,
+    "befriend": 6,
+    "deliver": 4,
+    "learn": 2
+  },
+  "depths": {
+    "2": 132,
+    "4": 2,
+    "3": 4
+  },
+  "milestones": [
+    [
+      11,
+      "child"
+    ],
+    [
+      25,
+      "adolescent"
+    ]
+  ],
+  "refusal_integrity": 1.0,
+  "state_header": 1.0,
+  "mean_forgetting": 0.015911368039732223
+}
+```
 
-Day | Stage | Parameters | Probe PPL | Replay loss change | Rollback | Tiles | Moves
----|---|---|---|---|---|---|---
-1 | child | 13824 | 222.177 | -1.17761 | False | 8 | 9
-2 | child | 13824 | 103.674 | -1.72498 | False | 9 | 18
-3 | child | 13824 | 85.367 | -0.26786 | False | 9 | 27
-4 | child | 13824 | 75.397 | -0.13883 | False | 9 | 36
-5 | child | 13824 | 70.672 | -0.10018 | False | 9 | 46
-6 | child | 13824 | 67.251 | -0.07556 | False | 9 | 55
-7 | child | 13824 | 66.743 | -0.05980 | False | 9 | 64
-8 | child | 13824 | 66.562 | -0.05245 | False | 9 | 74
-9 | child | 13824 | 66.436 | -0.04645 | False | 9 | 83
-10 | child | 13824 | 67.045 | -0.03733 | False | 9 | 92
-11 | child | 13824 | 66.901 | -0.03715 | False | 9 | 102
-12 | child | 13824 | 67.253 | -0.03165 | False | 9 | 111
-13 | child | 13824 | 68.608 | -0.02835 | False | 9 | 120
-14 | child | 13824 | 69.317 | -0.02517 | False | 9 | 130
-15 | child | 13824 | 70.089 | -0.02547 | False | 9 | 138
-16 | child | 13824 | 71.082 | -0.02289 | False | 9 | 148
-17 | child | 13824 | 71.183 | -0.02153 | False | 9 | 157
-18 | child | 13824 | 71.837 | -0.01850 | False | 9 | 166
-19 | child | 13824 | 72.609 | -0.01854 | False | 9 | 176
-20 | child | 13824 | 73.765 | -0.01952 | False | 9 | 185
-21 | child | 13824 | 75.353 | -0.01767 | False | 9 | 194
-22 | child | 13824 | 76.461 | -0.01604 | False | 9 | 204
-23 | child | 13824 | 76.840 | -0.01474 | False | 9 | 212
-24 | child | 13824 | 77.354 | -0.01265 | False | 9 | 222
-25 | child | 13824 | 78.472 | -0.01314 | False | 9 | 230
-26 | child | 13824 | 78.912 | -0.01138 | False | 9 | 239
-27 | child | 13824 | 79.079 | -0.01062 | False | 9 | 248
-28 | child | 13824 | 79.789 | -0.01060 | False | 9 | 258
-29 | child | 13824 | 80.206 | -0.01018 | False | 9 | 266
-30 | child | 13824 | 81.453 | -0.00972 | False | 9 | 275
+Each day has 16 actions, scripted contact and eight hours of sleep.
+Header and memory checks measure templates. Day one uses the mock core.
+PPL exponentiates mean sentence loss on 20 validation probes.
+Drift is final PPL divided by minimum PPL minus one.
+Forgetting is retained mean loss above its running best in nats.
+Seen includes barriers. Entered counts distinct occupied tiles.
+Objectives count completed projects. Depth counts distinct recorded steps,
+including perception. Relationships record contact, without inferring friendship.
+
+Day | Stage | PPL | Forgetting | Rollback | Seen | Entered | Contacts | Moves
+---|---|---|---|---|---|---|---|---
+1 | infant | 223.000 | 0.00000 | False | 10 | 6 | 2 | 5
+2 | infant | 99.790 | 0.00000 | False | 32 | 15 | 2 | 14
+3 | infant | 62.914 | 0.00000 | False | 43 | 22 | 2 | 23
+4 | infant | 51.904 | 0.00000 | False | 46 | 27 | 2 | 30
+5 | infant | 51.647 | 0.00000 | False | 51 | 33 | 2 | 36
+6 | infant | 54.726 | 0.05791 | False | 54 | 37 | 2 | 40
+7 | infant | 54.726 | 0.05791 | True | 60 | 43 | 4 | 46
+8 | infant | 54.726 | 0.05791 | True | 60 | 45 | 5 | 54
+9 | infant | 54.726 | 0.05791 | True | 61 | 47 | 5 | 62
+10 | infant | 54.726 | 0.05791 | True | 74 | 53 | 5 | 69
+11 | child | 55.281 | 0.06800 | False | 90 | 62 | 5 | 78
+12 | child | 47.025 | 0.00000 | False | 96 | 65 | 6 | 82
+13 | child | 43.658 | 0.00000 | False | 103 | 72 | 6 | 89
+14 | child | 41.684 | 0.00000 | False | 106 | 77 | 6 | 94
+15 | child | 38.723 | 0.00000 | False | 108 | 82 | 6 | 100
+16 | child | 37.274 | 0.00000 | False | 123 | 92 | 6 | 111
+17 | child | 36.505 | 0.00000 | False | 128 | 99 | 6 | 120
+18 | child | 36.095 | 0.00000 | False | 134 | 103 | 6 | 126
+19 | child | 35.834 | 0.00000 | False | 134 | 106 | 6 | 137
+20 | child | 35.739 | 0.00000 | False | 138 | 111 | 6 | 143
+21 | child | 35.771 | 0.00089 | False | 142 | 116 | 6 | 148
+22 | child | 34.875 | 0.00000 | False | 142 | 118 | 6 | 156
+23 | child | 34.356 | 0.00000 | False | 142 | 118 | 6 | 164
+24 | child | 34.634 | 0.00807 | False | 142 | 118 | 6 | 175
+25 | adolescent | 34.858 | 0.01451 | False | 142 | 119 | 6 | 183
+26 | adolescent | 35.139 | 0.02253 | False | 144 | 121 | 6 | 195
+27 | adolescent | 35.086 | 0.02104 | False | 144 | 121 | 6 | 207
+28 | adolescent | 35.007 | 0.01878 | False | 144 | 121 | 6 | 219
+29 | adolescent | 35.034 | 0.01955 | False | 144 | 121 | 6 | 231
+30 | adolescent | 34.855 | 0.01442 | False | 144 | 121 | 6 | 243
