@@ -153,7 +153,12 @@ def decide(view, mind, goal, projects):
     delivering = any(("deliver", k) in pending for k in b["bag"])
     if name and delivering:
         return "give"
-    if name and ("befriend", name) in pending:
+    def wants_contact(person):
+        topic = "talk with "+person+" about "+view["season"]
+        return ("befriend", person) in pending or not any(
+            e.text == topic for e in mind.memory.episodes)
+
+    if name and wants_contact(name):
         return "talk"
 
     # Search known paths to a visible opportunity or an unexplored edge.
@@ -176,7 +181,7 @@ def decide(view, mind, goal, projects):
             if tile["place"] in ("wall", "river"):
                 continue
             if tile["items"] or (key in view["seen"] and tile["person"] and
-                                 (delivering or ("befriend", tile["person"]) in pending)):
+                                 (delivering or wants_contact(tile["person"]))):
                 choices.append((0, heading))
             elif ("explore", key) in pending:
                 choices.append((1, heading))

@@ -85,3 +85,13 @@ class Development(unittest.TestCase):
         self.assertTrue(any(p["done"] and p["type"] == "deliver" and
                             len(p["steps"]) == 2 for p in life.projects))
         self.assertNotIn("conversations", str(life.look()))
+
+    def test_replay_ages(self):
+        m = Life().mind
+        replay = []
+        for day in range(20):
+            m.clock = day*86400
+            m.experience("a", .1, [])
+            replay = g.stratify(replay + [[f"episode/{day}/experience", "a"]], m.memory.episodes, 6)
+        self.assertIn(["episode/0/experience", "a"], replay)
+        self.assertIn(["episode/19/experience", "a"], replay)

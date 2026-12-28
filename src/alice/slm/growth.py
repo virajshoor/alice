@@ -39,15 +39,24 @@ def stratify(rows, episodes, limit=32):
             age = min(2, int((episodes[-1].time-event.time)//(7*86400)))
             high = event.salience >= .5
         groups.setdefault((age, high, source[-1]), []).append(row)
+    # Preserve both ends even before examples cross the weekly boundaries.
+    def timestamp(row):
+        parts = row[0].split("/")
+        return episodes[int(parts[1])].time if parts[0] == "episode" else 0
+
+    for bucket in groups.values():
+        bucket.sort(key=timestamp)
+    oldest = False
     selected = []
     while groups and len(selected) < limit:
         for key in list(groups):
             bucket = groups[key]
-            selected.append(bucket.pop(0 if key[0] == 2 else -1))
+            selected.append(bucket.pop(0 if oldest or key[0] == 2 else -1))
             if not bucket:
                 del groups[key]
             if len(selected) == limit:
                 break
+        oldest = not oldest
     return selected
 
 
