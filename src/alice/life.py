@@ -3,7 +3,8 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from .body import Body, DIRECTIONS
-from .world import World
+from .world import World, SIZE, USES
+from collections import deque
 from .senses import observe
 from .mind import Mind
 from .persistence import restore
@@ -16,6 +17,9 @@ class Life:
     mind: Mind = field(default_factory=Mind)
     learning: dict = field(default_factory=dict)
 
+    projects: list = field(default_factory=list)
+    lived_hours: int = 0
+
     def __post_init__(self):
         m = self.mind
         if m.clock is None:
@@ -27,6 +31,13 @@ class Life:
     def look(self):
         view = observe(self.body, self.world)
         self.mind.perceive(view)
+        for key, tile in view["seen"].items():
+            if key not in self.mind.route and tile["place"] not in ("wall", "river"):
+                self.record("explore", key, "locate")
+            for item in tile["items"]:
+                self.record("fetch", item, "locate "+key)
+            if tile["person"]:
+                self.record("befriend", tile["person"], "see")
         return view
 
     def step(self, action=None):
@@ -34,14 +45,24 @@ class Life:
         view = self.look()
         m.choose()
         goal = m.goals[-1]["action"]
+        here = f"{b.x},{b.y}"
+        tile = view["seen"][here]
+        person = tile["person"]
         if action is None:
-            action = decide(view, m, goal)
+            action = decide(view, m, goal, self.projects)
         ok = b.act(action, self.world)
+        if ok:
+            self.progress(action, here, person)
         self.advance(1)
         if not ok:
             m.experience("failed " + action, -.3, [])
         else:
-            m.experience(action, .05, [])
+            if action in ("give", "talk"):
+                m.experience(action+" with "+person+" about "+view["season"], .25, [person])
+            elif action == "read":
+                m.experience("The moon reflects sunlight.", .2, [])
+            else:
+                m.experience(action, .05, [])
             if action == "rest":
                 m.drives.rest.satisfy(.6)
         after = self.look()
@@ -50,7 +71,43 @@ class Life:
         m.pursue(ok and achieved[goal])
         return action, ok
 
+    def record(self, kind, target, step, done=False):
+        task = next((p for p in self.projects if p["type"] == kind
+                     and p["target"] == target), None)
+        if task is None:
+            task = dict(type=kind, target=target, steps=[], done=False)
+            self.projects.append(task)
+        if not task["done"] and step not in task["steps"]:
+            task["steps"].append(step)
+        if done and len(task["steps"]) >= 2:
+            task["done"] = True
+
+    def progress(self, action, here, person):
+        b = self.body
+        if action == "walk":
+            key = f"{b.x},{b.y}"
+            if key not in self.mind.route:
+                self.record("explore", key, "enter", True)
+        if action == "pick":
+            item = b.bag[-1]
+            self.record("fetch", item, "pick", True)
+            if USES.get(item) in ("read", "give"):
+                kind = "learn" if USES[item] == "read" else "deliver"
+                self.record(kind, item, "fetch")
+        if action in ("read", "give"):
+            kind = "learn" if action == "read" else "deliver"
+            for task in self.projects:
+                if task["type"] == kind and not task["done"]:
+                    if action == "give" and task["target"] in b.bag:
+                        continue
+                    self.record(kind, task["target"], action+" "+(person or "alone"), True)
+                    break
+        if person and action in ("talk", "give"):
+            self.record("befriend", person, "meet")
+            self.record("befriend", person, action, action == "talk")
+
     def advance(self, hours):
+        self.lived_hours += hours
         self.world.hour += hours
         self.mind.clock += hours*3600
         self.mind.tick(self.mind.clock)
@@ -64,7 +121,7 @@ class Life:
                 from .slm.growth import learn
             except ImportError:
                 return line + " Training unavailable."
-            learn(self.mind, self.learning)
+            learn(self.mind, self.learning, self.lived_hours//24)
         return line
 
     def save(self, path):
@@ -79,25 +136,62 @@ class Life:
         if "world" not in data:
             return cls(mind=restore(data))
         return cls(World(**data["world"]), Body(**data["body"]),
-                   restore(data["mind"]), data["learning"])
+                   restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0))
 
 
-def decide(view, mind, goal):
+def decide(view, mind, goal, projects):
     b = view["body"]
     if b["energy"] < 2 or goal == "rest":
         return "rest"
-    if view["touch"] and goal == "explore":
+    here = f'{b["x"]},{b["y"]}'
+    if view["touch"]:
         return "pick"
-    dx, dy = DIRECTIONS[b["facing"]]
-    ahead = f'{b["x"]+dx},{b["y"]+dy}'
-    if ahead not in view["seen"]:
-        return "turn"
-    # Prefer an unseen right-hand path over a familiar stretch.
-    right = f'{b["x"]-dy},{b["y"]+dx}'
-    if (goal == "explore" and mind.openness >= .5 and ahead in mind.route
-            and right in mind.landmarks and right not in mind.route):
-        return "turn"
-    if goal == "visit" and any(t["person"] for t in view["seen"].values()):
-        if not view["seen"][ahead]["person"] and not view["heard"]:
+    pending = {(p["type"], p["target"]) for p in projects if not p["done"]}
+    if any(("learn", k) in pending for k in b["bag"]):
+        return "read"
+    name = view["seen"][here]["person"]
+    delivering = any(("deliver", k) in pending for k in b["bag"])
+    if name and delivering:
+        return "give"
+    def wants_contact(person):
+        topic = "talk with "+person+" about "+view["season"]
+        return ("befriend", person) in pending or not any(
+            e.text == topic for e in mind.memory.episodes)
+
+    if name and wants_contact(name):
+        return "talk"
+
+    # Search known paths to a visible opportunity or an unexplored edge.
+    queue = deque([(b["x"], b["y"], None)])
+    seen = {here}
+    choices = []
+    while queue:
+        x, y, first = queue.popleft()
+        for direction, (dx, dy) in enumerate(DIRECTIONS):
+            u, v = x+dx, y+dy
+            key = f"{u},{v}"
+            if key in seen or not (0 <= u < SIZE and 0 <= v < SIZE):
+                continue
+            seen.add(key)
+            tile = mind.landmarks.get(key)
+            heading = direction if first is None else first
+            if tile is None:
+                choices.append((2, heading))
+                continue
+            if tile["place"] in ("wall", "river"):
+                continue
+            if tile["items"] or (key in view["seen"] and tile["person"] and
+                                 (delivering or wants_contact(tile["person"]))):
+                choices.append((0, heading))
+            elif ("explore", key) in pending:
+                choices.append((1, heading))
+            queue.append((u, v, heading))
+    if choices:
+        direction = min(choices, key=lambda pair: pair[0])[1]
+        if direction != b["facing"]:
             return "turn"
-    return "walk"
+    dx, dy = DIRECTIONS[b["facing"]]
+    ahead = view["seen"].get(f'{b["x"]+dx},{b["y"]+dy}')
+    if not ahead or ahead["place"] in ("wall", "river"):
+        return "turn"
+    return "open" if ahead["place"] == "door" else "walk"
