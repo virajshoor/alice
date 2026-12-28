@@ -1,4 +1,16 @@
-# Day 1 · 27 Dec 2026
+# Alice
+
+## 1.0.0
+
+- Added causal four-head attention, normalization, append-only tokenizer growth,
+  original lessons, and raw generation diagnostics alongside the probe budget.
+- Added context-specific etiquette, opt-in strict guidance, voluntary repair,
+  resident perspectives, delivery replanning and action-effect checks.
+- Added weekly first-person entries, questions, a ferry route, four adult
+  milestones and trust tiers. Extended JSON saves and CLI inspection.
+- Regenerated both proofs. See RELEASE.md for results and limitations.
+
+## Day 1 · 27 Dec 2026
 
 - Added affect, episodic memory, needs, relationships and factual reflection.
 - Added a replaceable language interface and deterministic speech with durable refusals.

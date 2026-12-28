@@ -15,6 +15,7 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    away: str = ""
     journal: list = field(default_factory=list)
     questions: list = field(default_factory=list)
     models: dict = field(default_factory=dict)

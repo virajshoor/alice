@@ -56,6 +56,7 @@ class Life:
                                self.lived_hours//24+1)
         if self.journey.itinerary:
             result = self.journey.step(self) if action is None else ("wait", False)
+            m.away = self.journey.location if self.journey.itinerary else ""
             self.advance(1)
             return result
         previous = len(m.landmarks) + len(m.discoveries)

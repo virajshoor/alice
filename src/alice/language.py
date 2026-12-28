@@ -11,10 +11,35 @@ class LanguageCore(Protocol):
         ...
 
 
+def grounded(state, message):
+    """Short factual templates, using only observations available to the mind."""
+    query = message.lower().strip().rstrip("?.!")
+    if query in ("who are you", "what is your name"):
+        return "I'm Alice Zuberg."
+    if query == "where are you":
+        if state.away:
+            return "I'm at " + state.away + "."
+        if state.route:
+            return "I'm at the " + state.landmarks[state.route[-1]]["place"] + "."
+        return "I haven't looked around yet."
+    if query == "how do you feel":
+        return f"I feel {state.affect.label()}."
+    if query == "what do you need most":
+        return f"My strongest need is {state.drives.strongest()}."
+    if query == "what are you curious about" and state.questions:
+        return state.questions[-1]["question"]
+    if query == "what did you learn this week" and state.journal:
+        return state.journal[-1]["story"]
+    return ""
+
+
 class Mock:
     """Deterministic templates."""
     def respond(self, state: Mind, message: str, recalled: list[Episode]) -> str:
         """Voice affect, one memory and a strong need."""
+        fact = grounded(state, message)
+        if fact:
+            return fact
         tone = state.affect.label()
         if tone in {"joyful", "content"}:
             reply = "I'm glad to hear that."
@@ -48,6 +73,16 @@ class AliceLanguageCore:
         tone = state.affect.label()
         need = state.drives.strongest()
         prompt = f"{message[:12]} {cue} {state.self_model.values[0]} {tone} {need}"
-        ids = model.generate(tokenizer.encode(prompt), seed=len(state.memory.episodes))
+        seed = len(state.memory.episodes)
+        fact = grounded(state, message)
+        if fact:
+            suffix = " From state: " + fact
+        elif self.learning.get("stage"):
+            from .slm.phrase import constrained
+            phrase = constrained(model, tokenizer, prompt+" I", seed)
+            suffix = " Reading exercise: " + ascii("I"+phrase)
+        else:
+            ids = model.generate(tokenizer.encode(prompt), seed=seed)
+            suffix = " Sample: " + ascii(tokenizer.decode(ids))
         memory = f" I remember {ascii(cue)}." if cue else ""
-        return f"I feel {tone}. My strongest need is {need}.{memory} Sample: {ascii(tokenizer.decode(ids))}"
+        return f"I feel {tone}. My strongest need is {need}.{memory}{suffix}"

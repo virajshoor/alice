@@ -141,3 +141,22 @@ class Development(unittest.TestCase):
         self.assertGreaterEqual(min(map(int, report["depths"])), 2)
         self.assertEqual(len(report["relationships"]), 6)
         self.assertTrue(all(r["talks"] for r in report["relationships"].values()))
+        # Release invariants on the same 90-day trace.
+        self.assertEqual(report["belief_pass"], 1.)
+        self.assertEqual(len(report["false_belief"]), 6)
+        self.assertGreater(report["causal_rate"], .9)
+        self.assertGreater(report["replans"], 0)
+        self.assertGreater(report["deep_projects"], 100)
+        self.assertEqual(len(report["journal"]), 12)
+        self.assertTrue(report["questions"])
+        self.assertTrue(report["strict"])
+        self.assertGreater(report["manners"]["slip"], 0)
+        self.assertGreater(report["manners"]["repair"], 0)
+        for history in report["courtesy"].values():
+            for row in history.values():
+                self.assertLessEqual(row["repairs"], row["incidents"])
+        self.assertEqual(len(report["samples"]), 36)
+        self.assertTrue(all("raw" in x for x in report["samples"]))
+        self.assertEqual(set(report["adult"]), {"craft", "garden", "teaching", "writing"})
+        self.assertEqual(report["travel"][0]["return"]-report["travel"][0]["depart"], 2)
+        self.assertGreater(report["tokens"], 264)
