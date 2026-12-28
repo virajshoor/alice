@@ -15,6 +15,10 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    models: dict = field(default_factory=dict)
+    plans: dict = field(default_factory=dict)
+    causes: list = field(default_factory=list)
+    alternatives: list = field(default_factory=list)
     strict: bool = False
     courtesy: dict = field(default_factory=dict)
     exchanges: list = field(default_factory=list)
@@ -147,6 +151,9 @@ class Mind:
             if key not in self.landmarks:
                 novel = True
             for item in tile["items"]:
+                if tile["person"]:
+                    from .reasoning import witness
+                    witness(self.models, tile["person"], item, key)
                 if item not in self.discoveries:
                     self.discoveries.append(item)
                     novel = True
