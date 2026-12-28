@@ -55,3 +55,33 @@ class Development(unittest.TestCase):
         m = Life().mind
         m.experience("private lesson", .2, ["Mira"])
         self.assertEqual(g.curriculum(m, 0, 0)[0][1], "Alice felt calm. Rest with Mira.")
+
+    def test_barriers(self):
+        life = Life()
+        life.body.x = 2
+        life.world.objects["hidden"] = [4, 0]
+        while life.world.conditions[1] == "rain":
+            life.advance(1)
+        self.assertNotIn("4,0", life.look()["seen"])
+        self.assertNotIn("hidden", str(life.mind))
+        self.assertFalse(life.step("walk")[1])
+        life.body.y = 2
+        self.assertFalse(life.step("walk")[1])
+        self.assertTrue(life.step("open")[1])
+        self.assertTrue(life.step("walk")[1])
+        self.assertEqual(life.body.x, 3)
+
+    def test_social(self):
+        life = Life()
+        life.step("pick")
+        life.body.x = 2
+        name = life.look()["seen"]["2,0"]["person"]
+        self.assertTrue(life.step("give")[1])
+        self.assertTrue(life.step("talk")[1])
+        resident = life.world.residents[name]
+        self.assertEqual(resident["gifts"], ["cup"])
+        self.assertEqual(len(resident["conversations"]), 1)
+        self.assertGreater(resident["trust"], .25)
+        self.assertTrue(any(p["done"] and p["type"] == "deliver" and
+                            len(p["steps"]) == 2 for p in life.projects))
+        self.assertNotIn("conversations", str(life.look()))

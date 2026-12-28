@@ -54,7 +54,7 @@ def run(days=30):
                          beliefs=m.memory.beliefs.copy(), trust=m.trust.copy(),
                          closeness=m.self_model.closeness.copy(), openness=m.openness,
                          energy=life.body.energy, places=m.feelings.copy(),
-                         visited=len(set(m.route)), steps=len(m.route)-1,
+                         visited=len(set(m.route) & {f"{x},{y}" for x in range(3) for y in range(3)}), tiles=len(set(m.route)), steps=len(m.route)-1,
                          failures=sum(not ok for _,ok in actions),
                          refusal=integrity and m.ended, lesson_refused=lesson_refused,
                          min_energy=min(energy),
