@@ -7,6 +7,7 @@ from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
+from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
 from .persistence import restore
 
@@ -51,8 +52,17 @@ class Life:
         tile = view["seen"][here]
         person = tile["person"]
         stage = self.learning.get("stage", 0)
+        intent = plan(m, view, self.projects)
         if action is None:
-            action = decide(view, m, goal, self.projects, stage)
+            action = decide(view, m, goal, self.projects, stage, intent)
+        if action in ("turn", "walk"):
+            dx, dy = DIRECTIONS[b.facing]
+            ahead = f"{b.x+dx},{b.y+dy}"
+            if action == "walk" and ahead not in m.route:
+                self.record("explore", ahead, "face from "+here)
+                if ahead in view["seen"] and view["seen"][ahead]["place"] not in (
+                        "wall", "gate", "door", "river"):
+                    self.record("explore", ahead, "verify passage")
         manner = None
         if action == "talk" and person and b.energy:
             context, manner = choose(m, person, tile["place"])
@@ -64,6 +74,22 @@ class Life:
             b.feedback = f"{reply} I said {line} " + b.feedback
             if m.strict:
                 b.feedback += " Caregiver: " + m.exchanges[-1]["guidance"]
+        if ok and action == "pick" and person:
+            witness(m.models, person, b.bag[-1], "Alice")
+        if ok and action == "give":
+            item = next(k for k in view["body"]["bag"] if k not in b.bag)
+            witness(m.models, person, item, person)
+            delivery = m.plans.get(item)
+            if delivery:
+                if delivery.get("recipient") != person:
+                    delivery["replans"] += 1
+                    delivery.update(recipient=person, stop=here)
+                delivery["steps"].extend(["meet "+person, "give", b.feedback])
+                delivery["done"] = True
+        actual = effects(action, ok, view["body"], b.sense())
+        predicted = explain_action(action, ok)
+        m.causes.append(dict(time=m.clock, action=action, effect=actual,
+                             explanation=predicted, line=f"I {predicted} because I tried to {action}."))
         if ok:
             self.progress(action, here, person)
         self.advance(1)
@@ -74,6 +100,7 @@ class Life:
                 conflict = manner == "slip" or "disagreed" in b.feedback
                 if action == "talk":
                     m.contacts[person] = [m.clock, conflict]
+                    m.exchanges[-1]["empathy"] = listen(m, person, b.feedback)
                 value = -.55 if conflict else .25
                 m.experience(person+" said "+b.feedback, value, [person])
                 m.rate("person", person, value)
@@ -143,6 +170,13 @@ class Life:
     def sleep(self, train=False):
         self.advance(8)
         self.body.energy = 16
+        today = [e for e in self.mind.causes if e["time"] >= self.mind.clock-86400]
+        if today:
+            event = next((e for e in today if e["effect"] == "spent item"), today[-1])
+            self.mind.alternatives.append(dict(time=event["time"], action=event["action"],
+                line=f"If I had waited instead of trying to {event['action']}, " +
+                     ("I would still have the item." if event["effect"] == "spent item"
+                      else "I would have stayed in place and kept my bag unchanged.")))
         line = self.mind.sleep()
         if train:
             try:
@@ -167,7 +201,7 @@ class Life:
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0))
 
 
-def decide(view, mind, goal, projects, stage):
+def decide(view, mind, goal, projects, stage, intent=None):
     b = view["body"]
     if b["energy"] < 2 or goal == "rest":
         return "rest"
@@ -221,6 +255,8 @@ def decide(view, mind, goal, projects, stage):
             if (tile["person"] and mind.drives.attachment.level > .55
                     and wants_contact(tile["person"])):
                 choices.append((3 - .2*mind.trust.get(tile["person"], 0.), heading))
+            if delivering and intent and intent.get("stop") == key:
+                choices.append((0, heading))
             if tile.get("work"):
                 choices.append((4 + last.get(key, 0), heading))
             if tile["items"] or (key in view["seen"] and tile["person"] and
