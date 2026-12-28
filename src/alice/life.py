@@ -25,6 +25,7 @@ class Life:
     journey: Journey = field(default_factory=Journey)
 
     def __post_init__(self):
+        self.mind.stage = self.learning.get("stage", self.mind.stage)
         m = self.mind
         if m.clock is None:
             if m.memory.episodes or m.ended:
@@ -47,6 +48,10 @@ class Life:
         return view
 
     def step(self, action=None):
+        if action is not None and action not in (
+                "walk", "turn", "rest", "pick", "open", "unlock", "eat", "warm",
+                "read", "talk", "give"):
+            raise ValueError("Unknown village action")
         m, b = self.mind, self.body
         stage = self.learning.get("stage", 0)
         if (action is None and not self.journey.itinerary and self.lived_hours % 24 == 0
@@ -120,7 +125,7 @@ class Life:
                 m.experience(person+" said "+b.feedback, value, [person])
                 m.rate("person", person, value)
                 if action == "give":
-                    gift = b.feedback.split(" ", 1)[1].split("#")[0]
+                    gift = item.split("#")[0]
                     m.rate("object", gift, .45 if b.feedback.startswith("liked") else .1)
             elif action == "read":
                 m.rate("object", b.studied[-1], .2)

@@ -85,8 +85,13 @@ class World:
 
     @property
     def villagers(self):
-        route = ERRANDS if self.hour % 24 in (10, 11, 16, 17) else STOPS
-        return dict(zip(route, NAMES))
+        route = ERRANDS if self.hour % 24 in (12, 13, 16, 17) else STOPS
+        positions = list(route)
+        # Ivo and Uma walk to neighbouring stalls for the afternoon market.
+        distance = max(0, min(4, self.hour % 24 - 8, 22 - self.hour % 24))
+        positions[4] = (8, 10 - distance)
+        positions[5] = (9, 2 + min(3, distance))
+        return dict(zip(positions, NAMES))
 
     def place(self, pos):
         x, y = pos

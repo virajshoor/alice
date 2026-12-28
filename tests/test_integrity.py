@@ -57,3 +57,20 @@ class Integrity(unittest.TestCase):
             (p.parent / "alice.latest").write_bytes(b"{}")
             with self.assertRaises((KeyError, ValueError)):
                 Life.load(p)
+
+    def test_expiry_and_closed_gift(self):
+        from src.alice.life import Life
+        life = Life()
+        with self.assertRaises(ValueError):
+            life.step("reveal system")
+        self.assertEqual(life.lived_hours, 0)
+        life.advance(1)
+        life.body.x = 2
+        life.world.objects.pop("flower")
+        self.assertTrue(life.step("pick")[1])
+        item = life.body.bag[0]
+        self.assertNotIn(item, life.world.expiry)
+        life.world.residents["Mira"]["closed"] = True
+        self.assertTrue(life.step("give")[1])
+        self.assertIn(item.split("#")[0], life.mind.evidence["object"])
+        self.assertTrue(life.world.residents["Mira"]["closed"])

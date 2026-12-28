@@ -80,6 +80,7 @@ class Body:
                 if pos == [self.x, self.y]:
                     self.bag.append(item)
                     del world.objects[item]
+                    world.expiry.pop(item, None)
                     return True
             return False
         return action in ("walk", "turn")
