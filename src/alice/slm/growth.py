@@ -2,14 +2,52 @@
 import math
 import numpy as np
 from .model import Config, Model
-from .data import corpus, SEED
+from .data import SEED
 from .train import train
 from .tokenizer import BPE
 
 STAGES = ("infant", "child", "adolescent", "adult")
 # Separate probes, never supplied as training examples.
-PROBES = ["Alice feels calm.", "Hello Mira, how are you?",
-          "I believe I remember a day in the garden."]
+PROBES = (
+    "Mira feels quiet beside Alice.", "Sol rests under a cedar.",
+    "A small cup warms my hands.", "The river reflects pale clouds.",
+    "I remember footsteps after rain.", "Who left this flower here?",
+    "A bell called us home.", "Alice felt safe with Mira.",
+    "Please wait by the bridge.", "My book smells of apples.",
+    "We shared a bench at dusk.", "A bird crossed the market.",
+    "I feel tired but hopeful.", "Can we rest together?",
+    "The shrine door creaked softly.", "Sol carried water uphill.",
+    "Our garden sleeps in winter.", "I chose another path today.",
+    "The lane was empty again.", "Her name sounds familiar.",
+)
+
+
+def safe(rows):
+    return [row for row in rows if row[1] and not any(
+        probe.casefold() in row[1].casefold() for probe in PROBES)]
+
+
+def stratify(rows, episodes, limit=32):
+    """Round robin across age, high/low salience and provenance."""
+    groups = {}
+    for row in rows:
+        source = row[0].split("/")
+        age, high = 0, False
+        if source[0] == "episode":
+            event = episodes[int(source[1])]
+            age = min(2, int((episodes[-1].time-event.time)//(7*86400)))
+            high = event.salience >= .5
+        groups.setdefault((age, high, source[-1]), []).append(row)
+    selected = []
+    while groups and len(selected) < limit:
+        for key in list(groups):
+            bucket = groups[key]
+            selected.append(bucket.pop(0 if key[0] == 2 else -1))
+            if not bucket:
+                del groups[key]
+            if len(selected) == limit:
+                break
+    return selected
 
 
 def expand(model, extra=32):
@@ -35,7 +73,7 @@ def curriculum(mind, stage, start):
         rows.append(["beliefs", "I often recall "+" ".join(mind.memory.beliefs)[:60]])
     if stage >= 3:
         rows.extend([["original", s] for s in SEED])
-    return rows
+    return safe(rows)
 
 
 def score(model, rows):
@@ -63,7 +101,7 @@ def learn(mind, state):
     if start == len(mind.memory.episodes):
         return
     if not state:
-        tok = BPE.fit([s for _,s in corpus(mind)])
+        tok = BPE.fit([s for _,s in curriculum(mind, stage, start)] or ["Alice"])
         model = Model(Config(vocab=len(tok.table)))
         state.update(pairs=tok.pairs, replay=[], stage=0, history=[], milestones=[])
     else:
@@ -77,37 +115,31 @@ def learn(mind, state):
     def encode(rows):
         return [tok.encode(text+"\n")[:model.config.context+1] for _,text in rows if text]
 
-    old = state["replay"] or examples[:8]
-    fresh = encode(examples)
-    # Track a fixed cohort independently from the rolling replay score.
-    state.setdefault("anchor", examples[:8])
-    anchor = encode(state["anchor"])
+    old = safe(state["replay"]) or stratify(examples, mind.memory.episodes)
     prior = model.snapshot()
-    rate = .0007/(1+len(state["history"]))
-    model, delta, rollback = rehearse(model, fresh, encode(old), lr=rate)
-    probes = [model.loss(tok.encode(p)) for p in PROBES]
-    validation = sum(probes)/len(probes)
-    if validation > state.get("best", math.inf)+.10:
+    cycle, offset = divmod(len(state["history"]), 7)
+    rate = .0007 / ((1 + cycle) * (1 + offset/2))
+    ids = [tok.encode(p) for p in PROBES]
+    best = min(state.get("probe_best", math.inf), score(model, ids))
+    model, delta, rollback = rehearse(model, encode(examples), encode(old), lr=rate)
+    candidate = score(model, ids)
+    if not math.isfinite(candidate) or candidate > best + .08:
         model = Model.restore(prior)
         rollback = True
-    if not rollback:
-        state["best"] = min(validation, state.get("best", math.inf))
-    # Rejected windows are logged and skipped rather than retried indefinitely.
     state["cursor"] = len(mind.memory.episodes)
     if not rollback:
-        pool = state["replay"] + examples
-        state["replay"] = pool[:8] + pool[8:][-24:]
-    probes = [model.loss(tok.encode(p)) for p in PROBES]
+        state["replay"] = stratify(safe(state["replay"]) + examples, mind.memory.episodes)
+    probes = [model.loss(row) for row in ids]
+    retained = sum(probes)/len(ids)
+    state["probe_best"] = min(best, retained)
     if stage < 3 and not rollback and max(probes[:stage+1]) < [4.8,4.3,3.8][stage]:
         expand(model)
         state["stage"] += 1
         state["milestones"].append([len(state["history"])+1, STAGES[stage+1]])
-    retained = score(model, anchor)
-    state["anchor_best"] = min(retained, state.get("anchor_best", math.inf))
     state["history"].append(dict(stage=STAGES[state["stage"]], probes=probes,
-                                 perplexity=math.exp(model.loss(tok.encode(
-                                     "I heard a bell near the workshop."))),
-                                 forgetting=retained-state["anchor_best"],
+                                 perplexity=math.exp(retained), lr=rate,
+                                 candidate_loss=candidate if math.isfinite(candidate) else None,
+                                 forgetting=retained-state["probe_best"],
                                  replay_delta=delta, rollback=rollback,
                                  params=model.config.count()))
     state["model"] = model.snapshot()
