@@ -1,7 +1,24 @@
-# Local speech experiment
+# Local decoder
 
-With `--core slm`, the first training sleep fits byte BPE on filtered infant examples with at most eight merges. The tokenizer then stays fixed. Mock handles pre-training speech and unavailable NumPy. Conversation intercepts closure and pressure before calling either core.
+Fresh models use one residual block, four causal heads of width 8, a 32-wide
+stream, 160 positions and a tanh MLP starting at 64 units. Each residual sum
+uses per-token layer normalization with epsilon 1e-5 and no affine weights.
+Manual gradients cover both norms and all projections. Adam resets at sleep.
+Parameter count is d × (2V + context + layers × (4d + 2h)).
+Config() has 33,792 parameters at V=320. The simulation starts with at most
+264 symbols (30,208 parameters) and can reach 312 (41,472 at h=192).
+TARGET is arithmetic only. Legacy snapshots retain one head without norms.
 
-The decoder uses learned positions, single-head masked self-attention, tanh feed-forward layers, residual connections and untied output weights. NumPy computes manual backpropagation through all weights with next-token cross entropy and Adam. Optimizer moments restart each sleep. JSON checkpoints contain weights, configuration and merge order. The affect and strongest-need header and escaped recall excerpt are templated. The escaped continuation samples from a prompt containing message, recalled text, a value, affect and need. Samples can be incoherent and can repeat private input. No model output executes actions.
+The CLI uses Mock before training or without NumPy. Conversation tests pressure
+and closure before calling a core. The local core formats affect, need and an
+escaped recall excerpt and samples a continuation. No generated action executes.
+Save files and replies can expose private input. Use only trusted local data.
 
-Parameter count is d × (2V + context + layers × (4d + 2h)). The default config has 12,800 parameters with 288 tokens. The proof starts at 12,032 with 264 tokens. The alice-7b target in model.py counts 6,981,419,008. Only the tiny model has been trained here. Real 7B training would need a rights-cleared corpus on the order of trillions of tokens, GPU-months and separate distributed training infrastructure. This CPU reference lacks normalization, efficient attention, mixed precision and sharding. Do not instantiate the large configuration on a laptop.
+slm/evaluate.py samples a separate diagnostic prompt with the last social
+experience excerpt and current affect. Four questions × three seeds, 24 tokens
+each. Only raw continuations count. Coherence is a weak form proxy (printable
+ASCII, three distinct words, a function word). State requires exactly the current
+affect among known labels. Mention requires a shared word of five or more letters.
+QA checks an answer token against name, affect, location or strongest need.
+These overlap measures can reward copying or contradictions. Neither prompts
+nor training are blind to Alice's name. Inspect every sample in the JSON.

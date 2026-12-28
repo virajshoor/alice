@@ -23,16 +23,17 @@ class BPE:
             self.table.append(self.table[a]+self.table[b])
 
     @classmethod
-    def fit(cls, texts, count=32):
-        rows = [list(t.encode()) for t in texts]
-        pairs = []
+    def fit(cls, texts, count=32, prefix=()):
+        base = cls(prefix)
+        rows = [base.encode(t) for t in texts]
+        pairs = list(prefix)
         for i in range(count):
             freq = Counter(p for r in rows for p in zip(r, r[1:]))
             if not freq or max(freq.values()) < 2:
                 break
             pair = list(max(freq, key=freq.get))
             pairs.append(pair)
-            rows = [merge(r, pair, 256+i) for r in rows]
+            rows = [merge(r, pair, 255+len(pairs)) for r in rows]
         return cls(pairs)
 
     def encode(self, text):

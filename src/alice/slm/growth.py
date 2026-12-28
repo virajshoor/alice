@@ -3,7 +3,7 @@ import math
 import numpy as np
 from ..memory import words
 from .model import Config, Model
-from .data import SEED
+from .data import SEED, originals
 from .train import train
 from .tokenizer import BPE
 
@@ -70,6 +70,18 @@ def expand(model, extra=32):
     c.hidden += extra
 
 
+def grow_tokens(model, tok, rows, count=16):
+    """Append merges. Existing token numbers and weights stay intact."""
+    new = BPE.fit([line for _, line in safe(rows)], count, tok.pairs)
+    w = model.w
+    for a, b in new.pairs[len(tok.pairs):]:
+        w["embed"] = np.vstack((w["embed"], w["embed"][[a,b]].mean(0)))
+        w["out"] = np.column_stack((w["out"], w["out"][:, [a,b]].mean(1)))
+    model.config.base_vocab = model.config.base_vocab or model.config.vocab
+    model.config.vocab = len(new.table)
+    return new
+
+
 def curriculum(mind, stage, start):
     rows = []
     for i,e in enumerate(mind.memory.episodes[start:], start):
@@ -80,6 +92,8 @@ def curriculum(mind, stage, start):
             continue
         rows.append([source+"/"+e.source, e.text])
         rows.append([source+"/feeling", "Alice felt "+e.feeling+" with "+" ".join(e.people)])
+    if stage >= 1:
+        rows.extend(originals())
     if stage >= 2:
         rows.extend([["narrative", s] for s in mind.self_model.narrative[-2:]])
         rows.append(["beliefs", "I often recall "+" ".join(mind.memory.beliefs)[:60]])
@@ -151,7 +165,8 @@ def learn(mind, state, day=0):
 
     old = safe(state["replay"]) or stratify(examples, mind.memory.episodes)
     prior = model.snapshot()
-    ids = [tok.encode(p) for p in PROBES]
+    fixed = BPE(state.setdefault("probe_pairs", tok.pairs.copy()))
+    ids = [fixed.encode(p) for p in PROBES]
     before = score(model, ids)
     best = min(state.get("probe_best", math.inf), before)
     window = len(state["history"])
@@ -161,6 +176,10 @@ def learn(mind, state, day=0):
     distinct = {text: row for row in examples for text in [row[1]]}
     novel = [row for text, row in distinct.items() if text not in known]
     batch = encode(examples + novel)
+    if tok.pairs != fixed.pairs:
+        # Keep reading the original alphabet as well as the new merges.
+        batch.extend(fixed.encode(text+"\n")[:model.config.context+1]
+                     for _, text in examples[::2])
     recent = encode([r for r in examples if r[0].startswith("episode/")
                      and not r[0].endswith("/feeling")][-16:] or examples)
     initial = score(model, recent)
@@ -195,6 +214,18 @@ def learn(mind, state, day=0):
                      retained, recall, consistency, rollback)
     if new != stage:
         if new > state.get("peak", stage):
+            trial = Model.restore(model.snapshot())
+            updated = grow_tokens(trial, tok, examples + old)
+            losses = [trial.loss(row) for row in ids]
+            cost = sum(losses)/len(ids)
+            if (accepts(best, before, cost, initial-score(trial, recent))
+                    and score(trial, encode(old))-score(Model.restore(prior), encode(old)) <= .025
+                    and cost <= GATES[stage][2]):
+                model, probes, retained = trial, losses, cost
+                final = score(model, recent)
+                delta = score(model, encode(old))-score(Model.restore(prior), encode(old))
+                state["pairs"] = updated.pairs
+                state["probe_best"] = min(best, retained)
             expand(model, 64 if new == 2 else 32)
         state.update(stage=new, entered=day, peak=max(new, state.get("peak", stage)))
         if new < stage:
@@ -208,5 +239,5 @@ def learn(mind, state, day=0):
                                  candidate_loss=candidate if math.isfinite(candidate) else None,
                                  forgetting=retained-state["probe_best"],
                                  replay_delta=delta, rollback=rollback,
-                                 params=model.config.count()))
+                                 tokens=model.config.vocab, params=model.config.count()))
     state["model"] = model.snapshot()
