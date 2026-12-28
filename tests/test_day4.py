@@ -16,3 +16,33 @@ class Learning(unittest.TestCase):
         before = m.loss([1, 2, 3])
         expand(m, 64)
         self.assertAlmostEqual(before, m.loss([1, 2, 3]), places=12)
+
+
+class Village(unittest.TestCase):
+    def test_gate(self):
+        life = Life()
+        b = life.body
+        b.x, b.y = 8, 10
+        b.bag.extend(["book", "scroll"])
+        self.assertFalse(b.act("unlock", life.world, 2))
+        self.assertTrue(b.act("read", life.world))
+        self.assertTrue(b.act("read", life.world))
+        self.assertFalse(b.act("unlock", life.world, 1))
+        self.assertFalse(b.act("walk", life.world))
+        self.assertNotIn("10,10", life.look()["seen"])
+        self.assertTrue(b.act("unlock", life.world, 2))
+        self.assertTrue(b.act("walk", life.world))
+
+    def test_seasons(self):
+        life = Life()
+        life.advance(1)
+        first = set(life.world.expiry)
+        self.assertTrue(any(k.startswith("bud") for k in first))
+        self.assertFalse(first.intersection(life.look()["touch"]))
+        life.advance(22*24)
+        self.assertFalse(first.intersection(life.world.objects))
+        berry = next(k for k in life.world.objects if k.startswith("berry"))
+        life.body.bag.append(berry)
+        self.assertTrue(life.step("eat")[1])
+        life.body.bag.append("pine#1")
+        self.assertFalse(life.step("warm")[1])

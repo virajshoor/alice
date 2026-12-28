@@ -3,7 +3,7 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from .body import Body, DIRECTIONS
-from .world import World, SIZE, USES
+from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
@@ -48,9 +48,10 @@ class Life:
         here = f"{b.x},{b.y}"
         tile = view["seen"][here]
         person = tile["person"]
+        stage = self.learning.get("stage", 0)
         if action is None:
-            action = decide(view, m, goal, self.projects)
-        ok = b.act(action, self.world)
+            action = decide(view, m, goal, self.projects, stage)
+        ok = b.act(action, self.world, stage)
         if ok:
             self.progress(action, here, person)
         self.advance(1)
@@ -60,7 +61,9 @@ class Life:
             if action in ("give", "talk"):
                 m.experience(action+" with "+person+" about "+view["season"], .25, [person])
             elif action == "read":
-                m.experience("The moon reflects sunlight.", .2, [])
+                clue = {"book": "A moon seal fits the eastern gate.",
+                        "scroll": "The shrine opens with both moon verses in adolescence."}
+                m.experience(clue[b.studied[-1]], .2, [])
             else:
                 m.experience(action, .05, [])
             if action == "rest":
@@ -91,8 +94,8 @@ class Life:
         if action == "pick":
             item = b.bag[-1]
             self.record("fetch", item, "pick", True)
-            if USES.get(item) in ("read", "give"):
-                kind = "learn" if USES[item] == "read" else "deliver"
+            if use(item) in ("read", "give"):
+                kind = "learn" if use(item) == "read" else "deliver"
                 self.record(kind, item, "fetch")
         if action in ("read", "give"):
             kind = "learn" if action == "read" else "deliver"
@@ -108,7 +111,8 @@ class Life:
 
     def advance(self, hours):
         self.lived_hours += hours
-        self.world.hour += hours
+        for _ in range(hours):
+            self.world.tick()
         self.mind.clock += hours*3600
         self.mind.tick(self.mind.clock)
 
@@ -139,7 +143,7 @@ class Life:
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0))
 
 
-def decide(view, mind, goal, projects):
+def decide(view, mind, goal, projects, stage):
     b = view["body"]
     if b["energy"] < 2 or goal == "rest":
         return "rest"
@@ -164,7 +168,9 @@ def decide(view, mind, goal, projects):
     # Search known paths to a visible opportunity or an unexplored edge.
     queue = deque([(b["x"], b["y"], None)])
     seen = {here}
+    ready = stage >= 2 and {"book", "scroll"} <= set(b["studied"])
     choices = []
+    last = {key: i for i, key in enumerate(mind.route)}
     while queue:
         x, y, first = queue.popleft()
         for direction, (dx, dy) in enumerate(DIRECTIONS):
@@ -180,6 +186,12 @@ def decide(view, mind, goal, projects):
                 continue
             if tile["place"] in ("wall", "river"):
                 continue
+            if tile["place"] == "gate":
+                if ready:
+                    choices.append((-1, heading))
+                continue
+            if tile.get("work"):
+                choices.append((4 + last.get(key, 0), heading))
             if tile["items"] or (key in view["seen"] and tile["person"] and
                                  (delivering or wants_contact(tile["person"]))):
                 choices.append((0, heading))
@@ -194,4 +206,6 @@ def decide(view, mind, goal, projects):
     ahead = view["seen"].get(f'{b["x"]+dx},{b["y"]+dy}')
     if not ahead or ahead["place"] in ("wall", "river"):
         return "turn"
+    if ahead["place"] == "gate":
+        return "unlock" if ready else "turn"
     return "open" if ahead["place"] == "door" else "walk"
