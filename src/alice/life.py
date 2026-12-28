@@ -7,6 +7,7 @@ from .world import World, SIZE, use
 from collections import deque
 from .senses import observe
 from .mind import Mind
+from .journal import reflect_week, weigh
 from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
 from .persistence import restore
@@ -178,6 +179,7 @@ class Life:
                      ("I would still have the item." if event["effect"] == "spent item"
                       else "I would have stayed in place and kept my bag unchanged.")))
         line = self.mind.sleep()
+        reflect_week(self.mind, self.lived_hours//24)
         if train:
             try:
                 from .slm.growth import learn
@@ -222,6 +224,9 @@ def decide(view, mind, goal, projects, stage, intent=None):
         wait = 60 if conflict else 36 - 12*affinity
         return elapsed >= wait and (mind.drives.attachment.level >= .25 or elapsed >= 96)
 
+    values = weigh(mind)
+    if name and wants_contact(name) and max(values, key=values.get) == "freedom of mind":
+        return "rest"
     if name and wants_contact(name):
         return "talk"
     if name and delivering and not mind.contacts.get(name, [0, False])[1]:
