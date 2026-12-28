@@ -1,3 +1,4 @@
+from .social import encounter
 from .world import use, affordances
 from dataclasses import dataclass, field, asdict
 
@@ -15,9 +16,11 @@ class Body:
     def sense(self):
         return asdict(self)
 
+    feedback: str = ""
     studied: list = field(default_factory=list)
 
     def act(self, action, world, stage=0):
+        self.feedback = ""
         if action == "rest":
             self.energy = min(16, self.energy + 5)
             return True
@@ -62,16 +65,15 @@ class Body:
             name = world.villagers.get((self.x, self.y))
             if not name:
                 return False
-            record = world.residents[name]
+            gift = None
             if action == "give":
                 gift = next((k for k in self.bag if use(k) == "give"), None)
                 if not gift:
                     return False
                 self.bag.remove(gift)
-                record["gifts"].append(gift)
-            else:
-                record["conversations"].append([world.hour, "Alice", world.season])
-            record["trust"] = min(1., record["trust"] + (.25 if action == "give" else .1))
+            self.feedback = encounter(world, name, gift)
+            if "offered a token" in self.feedback:
+                self.bag.append(name+" token")
             return True
         if action == "pick":
             for item, pos in world.objects.items():

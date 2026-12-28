@@ -59,7 +59,10 @@ class Life:
             m.experience("failed " + action, -.3, [])
         else:
             if action in ("give", "talk"):
-                m.experience(action+" with "+person+" about "+view["season"], .25, [person])
+                conflict = "disagreed" in b.feedback
+                if action == "talk":
+                    m.contacts[person] = [m.clock, conflict]
+                m.experience(person+" said "+b.feedback, -.55 if conflict else .25, [person])
             elif action == "read":
                 clue = {"book": "A moon seal fits the eastern gate.",
                         "scroll": "The shrine opens with both moon verses in adolescence."}
@@ -155,15 +158,19 @@ def decide(view, mind, goal, projects, stage):
         return "read"
     name = view["seen"][here]["person"]
     delivering = any(("deliver", k) in pending for k in b["bag"])
-    if name and delivering:
-        return "give"
     def wants_contact(person):
-        topic = "talk with "+person+" about "+view["season"]
-        return ("befriend", person) in pending or not any(
-            e.text == topic for e in mind.memory.episodes)
+        if person not in mind.contacts:
+            return True
+        previous, conflict = mind.contacts[person]
+        elapsed = (mind.clock-previous)/3600
+        affinity = mind.preferences.get(person, 0.) + mind.trust.get(person, 0.)
+        wait = 60 if conflict else 36 - 12*affinity
+        return elapsed >= wait and (mind.drives.attachment.level >= .25 or elapsed >= 96)
 
     if name and wants_contact(name):
         return "talk"
+    if name and delivering and not mind.contacts.get(name, [0, False])[1]:
+        return "give"
 
     # Search known paths to a visible opportunity or an unexplored edge.
     queue = deque([(b["x"], b["y"], None)])
@@ -190,10 +197,14 @@ def decide(view, mind, goal, projects, stage):
                 if ready:
                     choices.append((-1, heading))
                 continue
+            if (tile["person"] and mind.drives.attachment.level > .55
+                    and wants_contact(tile["person"])):
+                choices.append((3 - .2*mind.trust.get(tile["person"], 0.), heading))
             if tile.get("work"):
                 choices.append((4 + last.get(key, 0), heading))
             if tile["items"] or (key in view["seen"] and tile["person"] and
-                                 (delivering or wants_contact(tile["person"]))):
+                                 (wants_contact(tile["person"]) or (delivering and
+                                  not mind.contacts.get(tile["person"], [0, False])[1]))):
                 choices.append((0, heading))
             elif ("explore", key) in pending:
                 choices.append((1, heading))

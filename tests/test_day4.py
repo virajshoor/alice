@@ -46,3 +46,19 @@ class Village(unittest.TestCase):
         self.assertTrue(life.step("eat")[1])
         life.body.bag.append("pine#1")
         self.assertFalse(life.step("warm")[1])
+
+    def test_disagreement_repair_and_secret(self):
+        from src.alice.social import encounter
+        world = Life().world
+        encounter(world, "Jun")
+        encounter(world, "Jun", "shell")
+        self.assertIn("disagreed", encounter(world, "Jun"))
+        r = world.residents["Jun"]
+        low = r["trust"]
+        self.assertIn("reconciled", encounter(world, "Jun"))
+        self.assertGreater(r["trust"], low)
+        self.assertFalse(r["told"])
+        for _ in range(3):
+            encounter(world, "Jun", "cup")
+        self.assertIn("confided", encounter(world, "Jun"))
+        self.assertTrue(r["shared"] and r["sent"])

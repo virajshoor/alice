@@ -15,6 +15,7 @@ class Mind:
     drives: Drives = field(default_factory=Drives)
     self_model: SelfModel = field(default_factory=SelfModel)
     ended: bool = False
+    contacts: dict = field(default_factory=dict)
     checks: list = field(default_factory=list)
 
     clock: float | None = None
