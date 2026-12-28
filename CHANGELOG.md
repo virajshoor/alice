@@ -16,3 +16,11 @@
 - Restricted infant training and added elapsed-time and evidence gates with regression.
 - Expanded the village to 12×12 with occlusion, persistent resident records and linked objectives.
 - Added reproducible 30-day and 90-day reports. The 90-day run stopped accepting updates after day 42.
+
+## Day 4
+
+- Diagnosed the stalled Day 3 checkpoint and added joint probe and recent-loss acceptance, smaller retries, refreshed replay, novelty weighting and extra adolescent capacity.
+- Added renewable seasonal items, weather-dependent harvests, festival goods and a two-clue shrine gate.
+- Added resident preferences, conflicts, repairs, shared activities, return gifts and private disclosures.
+- Added dream recall, changing observations, boredom and evidence for favourites.
+- Regenerated 30-day and 90-day reports with ten-day windows and daily trust curves. The finite map still runs out of new cells.

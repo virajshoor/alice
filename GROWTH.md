@@ -4,9 +4,26 @@ Fresh simulations fit up to eight BPE merges on infant examples. Infant rows con
 
 The 20 original sentences in slm/growth.py are validation data. A case-insensitive substring filter excludes them from curriculum and replay, including echoed lessons. They guide checkpoint selection and gates, so an independent test set is still needed to estimate generalization. PPL is exp(mean sentence cross entropy), with equal weight per sentence. Day 2 used a different tokenizer and one sentence. The two absolute scores are not comparable.
 
-Each fresh row alternates with replay. Up to 32 accepted rows survive across sleeps. Round robin samples source, salience below or above the inclusive .5 cutoff, and ages under 7 days, 7–13 days and 14+ days relative to the latest experience. Younger groups alternate newest and oldest. The oldest group preserves early rows first. Empty replay bootstraps from current examples.
+## Why Day 3 stopped
 
-Each sleep resets Adam moments and keeps the retained weights. For zero-based window n, divide .0007 by (1 + floor(n/7)) and by (1 + (n mod 7)/2). This restarts weekly with progressively smaller peaks. Restore weights on nonfinite loss, replay increase above .025 nats or probe loss more than .08 nats above its running best. Rejected windows advance the cursor. Forgetting measures retained mean probe loss above best. The .08 budget implies roughly 8.33% allowable PPL drift. Sustained rejection can freeze learning.
+In the Day 3 proof, days 43–90 reduced replay loss by .00482–.03571 nats at learning rates from .00001458 to .0001. All 48 candidates failed the probe check. The retained model was already .079523 nats above best, leaving .000477 before the .08 limit. The model stayed at 14,080 parameters and replay only refreshed on acceptance.
+
+A local day-43 ablation from PR #7 measured changes in probe loss from the same checkpoint. Fresh-only replay means substituting the final 32 current rows for the saved buffer.
+
+Replay | Added hidden units | Full rate | Tenth rate | Hundredth rate
+---|---|---|---|---
+Saved | 0 | .023415 | .002653 | .000268
+Fresh-only | 0 | .051165 | .005339 | .000516
+Saved | 64 | .025947 | .002989 | .000303
+Fresh-only | 64 | .055621 | .005907 | .000571
+
+The full rate was .0001. The binding constraint was the probe margin. Widening or replacing replay alone did not rescue that update. This one checkpoint cannot establish which intervention matters most over 90 days.
+
+## Day 4 sleep
+
+Each eligible fresh row alternates with replay. A distinct line absent from replay gets one extra presentation. The buffer refreshes even on rollback, deduplicates by text, and stratifies up to 40 rows by source, age (under 7, 7–13, 14+ days) and absolute valence at .5. Regression clears it. Weights and accepted vocabulary stay unchanged on rejection.
+
+For zero-based sleep n, start at .0007 / (1 + (n/6)²), scaled by remaining probe margin divided by .05 and clipped to a multiplier of .01–1. Retry twice at one eighth the preceding rate from the same weights with fresh Adam moments. Replay may increase by at most .025 nats. Probe loss must remain within .08 nats of its best and its increase may not exceed recent gain plus .002. Recent loss must strictly decrease on up to 16 fresh episode rows (infant comfort rows before promotion). These are paired training losses. Their composition varies by day. They cannot establish out-of-sample improvement.
 
 ## Joint thresholds
 
@@ -16,4 +33,4 @@ Infant | 7 | 6 | 5.5 | .6 | .8
 Child | 14 | 25 | 4.6 | .8 | .9
 Adolescent | 28 | 60 | 3.8 | .95 | 1
 
-Vocabulary counts distinct words in accepted curriculum rows. Days come from elapsed simulation hours. The last ten generated replies supply the header and memory rates. Memory requires three eligible replies and checks the escaped first 14 characters of the top recall. Both signals measure templates. Promotion requires an accepted update. Missing the preceding evidence thresholds drops one stage and clears replay. Each new peak adds 32 hidden units with zero outgoing weights. Regression retains capacity. Stage names imply no human abilities.
+Vocabulary counts distinct words in accepted curriculum rows. Days come from elapsed simulation hours. The last ten generated replies supply the header and memory rates. Memory requires three eligible replies and checks the escaped first 14 characters of the top recall. Both signals measure templates. Promotion requires an accepted update. Missing the preceding evidence thresholds drops one stage and clears replay. New peaks add 32, 64 and 32 hidden units respectively with zero outgoing weights. Regression retains capacity. Stage names imply no human abilities.

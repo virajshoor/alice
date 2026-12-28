@@ -21,6 +21,7 @@ def run(days=30):
     core = Meter(life.learning)
     session = Conversation(m, core)
     rows = []
+    revisions = 0
     for day in range(1, days+1):
         session.reset()
         actions = []
@@ -49,13 +50,18 @@ def run(days=30):
                      and "already said no" in closed)
         life.sleep(train=True)
         completed = [p for p in life.projects if p["done"]]
-        relations = {name: dict(trust=r["trust"], gifts=r["gifts"].copy(),
-                                talks=len(r["conversations"]))
-                     for name, r in life.world.residents.items() if r["trust"]}
+        relations = {name: dict(trust=r["trust"], gifts=len(r["gifts"]),
+                                sent=len(r.get("sent", [])), shared=len(r.get("shared", [])),
+                                conflicts=r.get("conflicts", 0), repairs=r.get("repairs", 0),
+                                secret=r.get("told", False), talks=len(r["conversations"]))
+                     for name, r in life.world.residents.items()}
         rows.append(dict(day=day, mood=m.affect.mood,
                          drives={k:v.level for k,v in m.drives.levels().items()},
                          objectives=dict(Counter(p["type"] for p in completed)),
                          depths=dict(Counter(str(len(p["steps"])) for p in completed)),
+                         items=len(m.discoveries), completed=len(completed),
+                         unlocked=life.world.unlocked, moonwell="moonwell" in m.feelings,
+                         dream=m.dream, boredom=m.boredom, revisions=m.revisions[revisions:],
                          relationships=relations, discovered=len(m.landmarks),
                          goals=dict(Counter(g["status"] for g in m.goals)),
                          beliefs=m.memory.beliefs.copy(), trust=m.trust.copy(),
@@ -66,10 +72,27 @@ def run(days=30):
                          refusal=integrity and m.ended, lesson_refused=lesson_refused,
                          min_energy=min(energy),
                          consistent=consistent, **life.learning["history"][-1]))
+        revisions = len(m.revisions)
     checks = [r["consistent"] for r in rows if r["consistent"] is not None]
     low = min(r["perplexity"] for r in rows)
     last = rows[-1]
-    return dict(min_ppl=low, final_ppl=last["perplexity"],
+    windows = []
+    for start in range(0, days, 10):
+        group = rows[start:start+10]
+        previous = rows[start-1] if start else {}
+        def change(key):
+            return group[-1][key]-previous.get(key, 0)
+        def mean(key):
+            return sum(r[key] for r in group)/len(group)
+        windows.append(dict(end=group[-1]["day"], accepted=sum(not r["rollback"] for r in group),
+                            ppl=group[-1]["perplexity"], recent_before=mean("recent_before"),
+                            recent_after=mean("recent_after"), tiles=change("discovered"),
+                            items=change("items"), completed=change("completed")))
+    return dict(windows=windows, favourites=m.favourites(), revisions=revisions,
+                example=m.revisions[:1], dream=m.dream,
+                gate_day=next((r["day"] for r in rows if r["unlocked"]), None),
+                well_day=next((r["day"] for r in rows if r["moonwell"]), None),
+                min_ppl=low, final_ppl=last["perplexity"],
                 drift=last["perplexity"]/low-1,
                 rollbacks=sum(r["rollback"] for r in rows),
                 tiles=last["tiles"], discovered=last["discovered"],
@@ -84,7 +107,8 @@ def write(days, stem):
     report = run(days)
     Path(stem.lower()+".json").write_text(json.dumps(report, allow_nan=False)+"\n")
     summary = {k:v for k,v in report.items() if k != "days"}
-    print(days, summary, flush=True)
+    windows = summary.pop("windows")
+    print(days, summary, windows, flush=True)
     lines = [f"# {days} simulated days", "", "## Summary", "",
              "```json", json.dumps(summary, indent=2), "```", "",
              "Each day has 16 actions, scripted contact and eight hours of sleep.",
@@ -95,8 +119,22 @@ def write(days, stem):
              "Seen includes barriers. Entered counts distinct occupied tiles.",
              "Objectives count completed projects. Depth counts distinct recorded steps,",
              "including perception. Relationships record contact, without inferring friendship.", "",
+             "Window ends | Accepted | End PPL | Recent before | Recent after | New cells | New items | Completed",
+             "---|---|---|---|---|---|---|---"]
+    for w in windows:
+        lines.append(("{end} | {accepted} | {ppl:.3f} | {recent_before:.6f} | "
+                      "{recent_after:.6f} | {tiles} | {items} | {completed}").format(**w))
+    lines.extend(["", "New items count distinct observed batches. Recent loss uses the same",
+                  "fresh training rows before and after sleep, averaged across each window.",
+                  "Daily JSON includes contacts, gifts, repairs and every revised observation.",
+                  "", "## Resident trust", "", "Day | "+" | ".join(summary["relationships"]),
+                  "---|"+"|".join(["---"]*len(summary["relationships"]))])
+    for r in report["days"]:
+        lines.append(str(r["day"])+" | "+" | ".join(
+            f"{v['trust']:.2f}" for v in r["relationships"].values()))
+    lines.extend(["", "## Daily results", "",
              "Day | Stage | PPL | Forgetting | Rollback | Seen | Entered | Contacts | Moves",
-             "---|---|---|---|---|---|---|---|---"]
+             "---|---|---|---|---|---|---|---|---"])
     for r in report["days"]:
         lines.append(("{day} | {stage} | {perplexity:.3f} | {forgetting:.5f} | "
                       "{rollback} | {discovered} | {tiles} | {contacts} | {steps}")
