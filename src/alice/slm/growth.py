@@ -122,6 +122,13 @@ def transition(stage, elapsed, vocab, loss, mention, consistency, rollback):
     return stage
 
 
+def accepts(best, before, candidate, recent_gain):
+    # Spend less of the remaining margin when new experience gains are small.
+    return (math.isfinite(candidate) and math.isfinite(recent_gain)
+            and recent_gain > 0 and candidate <= best + .08
+            and candidate-before <= recent_gain + .002)
+
+
 def learn(mind, state, day=0):
     stage = state.get("stage", 0)
     start = state.get("cursor", 0)
@@ -144,18 +151,35 @@ def learn(mind, state, day=0):
 
     old = safe(state["replay"]) or stratify(examples, mind.memory.episodes)
     prior = model.snapshot()
-    cycle, offset = divmod(len(state["history"]), 7)
-    rate = .0007 / ((1 + cycle) * (1 + offset/2))
     ids = [tok.encode(p) for p in PROBES]
-    best = min(state.get("probe_best", math.inf), score(model, ids))
-    model, delta, rollback = rehearse(model, encode(examples), encode(old), lr=rate)
-    candidate = score(model, ids)
-    if not math.isfinite(candidate) or candidate > best + .08:
-        model = Model.restore(prior)
+    before = score(model, ids)
+    best = min(state.get("probe_best", math.inf), before)
+    window = len(state["history"])
+    margin = max(0., best + .08 - before)
+    rate = .0007 / (1 + (window/6)**2) * max(.01, min(1., margin/.05))
+    known = {text for _, text in old}
+    distinct = {text: row for row in examples for text in [row[1]]}
+    novel = [row for text, row in distinct.items() if text not in known]
+    batch = encode(examples + novel)
+    recent = encode([r for r in examples if r[0].startswith("episode/")
+                     and not r[0].endswith("/feeling")][-16:] or examples)
+    initial = score(model, recent)
+    for attempt in range(3):
+        model, delta, rollback = rehearse(Model.restore(prior), batch, encode(old), lr=rate)
+        candidate = score(model, ids)
+        final = score(model, recent)
+        if not rollback and accepts(best, before, candidate, initial-final):
+            break
         rollback = True
+        if attempt < 2:
+            rate /= 8
+    if rollback:
+        model = Model.restore(prior)
+        final = initial
     state["cursor"] = len(mind.memory.episodes)
-    if not rollback:
-        state["replay"] = stratify(safe(state["replay"]) + examples, mind.memory.episodes)
+    # Failed attempts still contribute safe observations to future replay.
+    pool = {row[1]: row for row in safe(state["replay"]) + examples}
+    state["replay"] = stratify(list(pool.values()), mind.memory.episodes, 40)
     probes = [model.loss(row) for row in ids]
     retained = sum(probes)/len(ids)
     state["probe_best"] = min(best, retained)
@@ -171,7 +195,7 @@ def learn(mind, state, day=0):
                      retained, recall, consistency, rollback)
     if new != stage:
         if new > state.get("peak", stage):
-            expand(model)
+            expand(model, 64 if new == 2 else 32)
         state.update(stage=new, entered=day, peak=max(new, state.get("peak", stage)))
         if new < stage:
             state["replay"] = []
@@ -179,6 +203,8 @@ def learn(mind, state, day=0):
     state["history"].append(dict(stage=STAGES[state["stage"]], probes=probes,
                                  perplexity=math.exp(retained), lr=rate,
                                  vocab=len(vocabulary), mention=recall, consistency=consistency,
+                                 recent_before=initial, recent_after=final,
+                                 novel=len(novel), attempts=attempt+1,
                                  candidate_loss=candidate if math.isfinite(candidate) else None,
                                  forgetting=retained-state["probe_best"],
                                  replay_delta=delta, rollback=rollback,
