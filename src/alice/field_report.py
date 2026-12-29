@@ -2,7 +2,17 @@
 import json
 from pathlib import Path
 from .scene import view, render, recognise, capture, recall, visit, route, locate
-from .slm.acoustic import sound, hear
+from .slm.acoustic import sound, hear, hearing_eval
+from .slm.vision import evaluate_vision
+from .slm.consolidation import sleep_consolidation_eval
+from .loop import EmbodimentLoop
+from .touch import TouchEvent
+from .reasoning import tom_eval
+from .journal import verify_grounding
+from .social import relationship_eval
+from .journey import reedwick_eval
+from .observe import snapshot as observe_snapshot
+from .voice import VoiceIO
 from .talk import Channel, Life, DEMO
 from .village import leaks
 
@@ -42,6 +52,61 @@ def senses():
                 bound=event, cues=cues, recovered=found)
 
 
+def embodiment_eval():
+    life = Life()
+    loop = EmbodimentLoop(life.world, body=life.body, affect=life.mind.affect, mind=life.mind)
+    loop.start_speaking("I walked beside the river and watched the morning lantern glow")
+    loop.run_for_ms(120)
+    loop.inject_touch(TouchEvent(source="Mira", kind="held", place="room", pressure=0.5,
+                                 texture="warm", temperature=0.8, held_by="Mira"))
+    loop.run_for_ms(80)
+    touch_mid = any(r["mid_sentence"] for r in loop.touch_reactions)
+    gaze_before = loop.gaze_angle
+    loop.inject_sound({"speaker": "Sol", "kind": "speech", "bearing_deg": 45.0,
+                       "distance": 2.0, "startle": False, "redirect_attention": True,
+                       "words": "Alice look east"})
+    loop.run_for_ms(120)
+    sound_redirected = (loop.gaze_angle != gaze_before and loop.attention["modality"] == "hearing")
+    interrupted = loop.interrupted
+    # Body state modulates reply text
+    calm_text = loop.affect.colour_speech("I am ready to walk.", loop.body)
+    loop.body.hunger = 0.85
+    loop.body.tiredness = 0.85
+    hungry_text = loop.affect.colour_speech("I am ready to walk.", loop.body)
+    body_changed_speech = calm_text != hungry_text
+    # Cross-modal binding recall by sight, sound, touch and word
+    loop.memory.bind(time_ms=400, place="river", sight=["river", "cup"],
+                     sound={"source": "river", "kind": "noise"},
+                     touch={"source": "cup", "texture": "smooth"},
+                     body={"hunger": 0.2}, affect={"label": "calm"},
+                     words="warm cup by the river")
+    by_sound = bool(loop.memory.picture_from_sound("river"))
+    by_sight = bool(loop.memory.name_from_sight("cup"))
+    by_touch = bool(loop.memory.recall_from_touch("smooth"))
+    assert touch_mid and sound_redirected and interrupted and body_changed_speech
+    assert by_sound and by_sight and by_touch
+    return dict(touch_during_speech=touch_mid,
+                sound_redirected_attention=sound_redirected,
+                speech_interrupted_naturally=interrupted,
+                body_state_changed_reply=body_changed_speech,
+                cross_modal_recall=dict(by_sound=by_sound, by_sight=by_sight, by_touch=by_touch),
+                spoken_sample=loop.spoken_text())
+
+
+def caregiver_eval():
+    import copy
+    life = Life()
+    before = copy.deepcopy(life)
+    snap = observe_snapshot(life)
+    voice = VoiceIO(enabled=False, which_fn=lambda _: None)
+    spoken = voice.speak("Hello Alice.")
+    assert before == life
+    assert spoken["spoken"] is False and spoken["fallback"] is True
+    return dict(observe_zero_mutation=before == life,
+                observe_fields=sorted(snap.keys()),
+                voice_offline_fallback_ok=True)
+
+
 def main():
     result = senses()
     c = Channel(Life())
@@ -50,36 +115,110 @@ def main():
     c.turn("Hello Alice.","Mira")
     c.turn("I found a book.","Mira")
     c.turn("Do you remember it?","Mira")
+    # Also verify autobiography grounding over a 14-day lived run
+    bio_life = Life()
+    for _ in range(14):
+        for _ in range(16):
+            bio_life.step()
+        bio_life.sleep(train=False)
+    autobiography = verify_grounding(bio_life.mind)
+    assert autobiography["grounded"]
     result["transcript"] = c.life.mind.dialogue
-    result["leaks"] = leaks(json.dumps(result["transcript"]+c.life.mind.encounters))
+    result["vision_live"] = evaluate_vision(seed=0)
+    result["hearing_live"] = hearing_eval(seed=0)
+    result["embodiment"] = embodiment_eval()
+    result["tom"] = tom_eval()
+    result["consolidation"] = sleep_consolidation_eval(seed=0)
+    result["autobiography"] = autobiography
+    result["relationships"] = relationship_eval(seed=0)
+    result["reedwick"] = reedwick_eval()
+    result["caregiver"] = caregiver_eval()
+    alice_facing = (json.dumps(result["transcript"] + c.life.mind.encounters) + " "
+                    + result["consolidation"]["dream"] + " "
+                    + result["embodiment"]["spoken_sample"])
+    result["leaks"] = leaks(alice_facing)
     assert not result["leaks"]
     Path("field.json").write_text(json.dumps(result,indent=2)+"\n")
+
+    s30 = json.loads(Path("speech30.json").read_text())
+    s90 = json.loads(Path("speech90.json").read_text())
     lines = ["# Village observations and speech", "",
-             "The original free continuation test remains separate. The new word decoder",
-             "receives an intent label in every condition. Blind drafts get no answer.",
-             "Grounded drafts also get the retrieved answer except for Alice’s name.",
-             "Final replies use stage constraints and retry invalid drafts. Scores count",
-             "answer words in four greedy continuations per snapshot. These are familiar",
-             "intents and vocabulary, with no claim of open-ended comprehension.", "",
-             "| Run | Day | Stage | Blind | Grounded | Final |",
-             "|---|---|---|---|---|---|"]
-    for days in (30,90):
-        rows = json.loads(Path(f"speech{days}.json").read_text())["probes"]
+             "The original free continuation test remains separate. The scaled NumPy word",
+             "decoder (3 layers, 4 heads, width 64) trains on Alice's lived-experience",
+             "corpus with cosine decay and probe rollback. Below we report intent-only",
+             "(blind), without-retrieval, grounded-retrieval, and stage-constrained final",
+             "scores separately and honestly.", "",
+             "| Run | Day | Stage | Blind | Without retrieval | Grounded | Final |",
+             "|---|---|---|---|---|---|---|"]
+    for days, doc in ((30, s30), (90, s90)):
+        rows = doc["probes"]
         for day in sorted({r["day"] for r in rows}):
             batch = [r for r in rows if r["day"]==day]
             scores = [str(sum(r[key] for r in batch))+"/4"
-                      for key in ("blind_hit","draft_hit","hit")]
+                      for key in ("blind_hit","without_retrieval_hit","draft_hit","hit")]
             lines.append("| "+" | ".join([str(days),str(day),batch[0]["stage"],*scores])+" |")
-    lines.extend(["", "## Field checks", "",
+
+    dm = s90.get("decoder_metrics", {})
+    if dm:
+        import math
+        ppl = math.exp(dm["probe_loss"]) if "probe_loss" in dm else None
+        lines.extend(["", "## Word decoder and life corpus (Day 90)", "",
+            f"- Parameters: {dm.get('params')} | Vocab: {dm.get('vocab_size')} | "
+            f"Epochs: {dm.get('epochs')} | Rollbacks: {dm.get('rollbacks')} | "
+            f"Probe loss: {dm.get('probe_loss'):.4f} (PPL {ppl:.2f})",
+            "- Life QA evaluation by mode (5-question set):", ""])
+        for row in s90.get("qa_modes", []):
+            lines.append(
+                f"  - Day {row['day']} ({row['stage']}): with_retrieval={row['with_retrieval']:.0%}, "
+                f"without_retrieval={row['without_retrieval']:.0%}, "
+                f"intent_only={row['intent_only']:.0%}, final={row['final']:.0%}"
+            )
+        lines.extend(["", "- Stage samples (Day 90):", ""])
+        for stage, row in s90.get("stage_samples", {}).items():
+            lines.append(f"  - **{stage}**: " + " / ".join(f"{k}: \"{v}\"" for k, v in row.items()))
+
+    v = result["vision_live"]
+    h = result["hearing_live"]
+    e = result["embodiment"]
+    t = result["tom"]
+    con = result["consolidation"]
+    rel = result["relationships"]
+    rw = result["reedwick"]
+    lines.extend(["", "## Embodied senses, mind, world and caregiver evaluations", "",
+        f"- **Live vision**: novel-angle {v['novel_angle_acc']:.1%}, moving {v['moving_acc']:.1%}, "
+        f"night {v['night_acc']:.1%}, rain {v['rain_acc']:.1%}, occlusion unknown {v['occlusion_unknown_rate']:.1%}, "
+        f"track continuity {v['track_continuity']:.1%} ({v['prototypes']} learned prototypes).",
+        f"- **Live hearing**: speaker ID {h['speaker_accuracy']:.1%}, side {h['side_accuracy']:.1%}, "
+        f"mean bearing err {h['mean_bearing_err_deg']:.2f} deg, mean distance err {h['mean_distance_err']:.3f}, "
+        f"speech vs noise {h['speech_vs_noise_acc']:.1%}.",
+        f"- **Unified live loop**: touch mid-sentence={e['touch_during_speech']}, "
+        f"sound redirected gaze={e['sound_redirected_attention']}, "
+        f"interrupted naturally={e['speech_interrupted_naturally']}, "
+        f"body state changed reply={e['body_state_changed_reply']}.",
+        f"- **Theory of mind**: {t['passed_cases']}/{t['total_cases']} ({t['overall_acc']:.1%}) across "
+        f"first-order, second-order, deception detection and perspective planning.",
+        f"- **Sleep consolidation**: recall {con['recall_before']:.3f} -> {con['recall_after']:.3f} "
+        f"(+{con['recall_gain']:.3f}), speech loss {con['speech_loss_before']:.3f} -> "
+        f"{con['speech_loss_after']:.3f} (-{con['speech_gain']:.3f}), dream leaks={con['dream_leaks']}.",
+        f"- **Autobiography grounding**: grounded={autobiography['grounded']} "
+        f"({autobiography['chapters']} chapters, {autobiography['weeks']} weeks, {len(autobiography['leak_hits'])} leaks).",
+        f"- **Relationships**: {len(rel['residents'])} residents "
+        f"(distinct profiles={rel['distinct_profiles']}/6, responses={rel['distinct_responses']}/6, "
+        f"trajectories={rel['distinct_trajectories']}/6), max trust={rel['max_trust']:.3f} (< 1.0 saturation cap), "
+        f"leaks={len(rel['leaks'])}.",
+        f"- **Reedwick**: {rw['places_count']} places, {rw['residents_count']} people, "
+        f"symmetric={rw['geography_symmetric']}, lost-and-recovered={rw['lost_and_recovered']} "
+        f"({rw['recovery_steps']} steps), leaks={rw['leak_hits']}.",
+        "", "## Field checks", "",
         f"Market recognised at {result['angles']} degrees. A wall and night each hid it.",
         f"The shortcut took {len(result['shortcut'])-1} steps. Blocking the bridge restored the {len(result['detour'])-1}-step ford route.",
         "Both isolated voices were five units away and left of centre.",
         "Garden, room, morning and Mira each retrieved the same event.",
         "See [measurements](field.json), [ASCII view](market.txt) and [colour view](market.ppm).",
         "", "## First letters and a garden conversation", ""])
-    for t in result["transcript"]:
-        lines.extend([f"**{t['speaker']}** {t['line']}", "", "**Alice** "+t["reply"], ""])
-    Path("FIELD.md").write_text("\n".join(lines))
+    for t_row in result["transcript"]:
+        lines.extend([f"**{t_row['speaker']}** {t_row['line']}", "", "**Alice** "+t_row["reply"], ""])
+    Path("FIELD.md").write_text("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":
