@@ -15,6 +15,12 @@ from .observe import snapshot as observe_snapshot
 from .voice import VoiceIO
 from .talk import Channel, Life, DEMO
 from .village import leaks
+from .slm.backend import backend_info
+from .slm.hippocampus import unified_lm_eval
+from .render25d import render_25d_frame, render_25d_svg
+from .cognition import unscripted_eval
+from .village_life import novelty_eval
+from .longitudinal import longitudinal_eval
 
 
 def senses():
@@ -133,11 +139,34 @@ def main():
     result["relationships"] = relationship_eval(seed=0)
     result["reedwick"] = reedwick_eval()
     result["caregiver"] = caregiver_eval()
+    # Alice 3.0 next-generation evaluations (Pillars 1-5)
+    result["backend"] = backend_info()
+    result["unified_lm"] = unified_lm_eval(seed=0)
+    v25_life = Life()
+    v25_frame = render_25d_frame(v25_life.world, pos=(5, 5), facing=0, mood="calm")
+    v25_svg = render_25d_svg(v25_life.world, pos=(5, 5), facing=0, mood="calm")
+    result["view_25d"] = dict(
+        lighting=v25_frame["lighting"],
+        weather=v25_frame["weather"],
+        caption=v25_frame["caption"],
+        visible_residents=[r["name"] for r in v25_frame["visible_residents"]],
+        svg_bytes=len(v25_svg),
+        svg_valid=v25_svg.startswith("<svg") and v25_svg.endswith("</svg>"),
+        leak_hits=len(leaks(v25_frame["ascii"] + " " + v25_frame["caption"])),
+    )
+    result["cognition"] = unscripted_eval(seed=0)
+    result["evolving_world"] = novelty_eval(days=90)
+    result["longitudinal"] = longitudinal_eval(days=7)
     alice_facing = (json.dumps(result["transcript"] + c.life.mind.encounters) + " "
                     + result["consolidation"]["dream"] + " "
-                    + result["embodiment"]["spoken_sample"])
+                    + result["embodiment"]["spoken_sample"] + " "
+                    + v25_frame["ascii"] + " " + v25_frame["caption"])
     result["leaks"] = leaks(alice_facing)
     assert not result["leaks"]
+    assert result["unified_lm"]["leaks"] == 0
+    assert result["cognition"]["leak_hits"] == 0
+    assert result["evolving_world"]["leak_hits"] == 0
+    assert result["longitudinal"]["leak_hits"] == 0
     Path("field.json").write_text(json.dumps(result,indent=2)+"\n")
 
     s30 = json.loads(Path("speech30.json").read_text())
@@ -209,6 +238,38 @@ def main():
         f"- **Reedwick**: {rw['places_count']} places, {rw['residents_count']} people, "
         f"symmetric={rw['geography_symmetric']}, lost-and-recovered={rw['lost_and_recovered']} "
         f"({rw['recovery_steps']} steps), leaks={rw['leak_hits']}.",
+        "", "## Alice 3.0 evaluations (Pillars 1-5)", "",
+        f"- **Array backend**: active={result['backend']['active']} "
+        f"(mlx_available={result['backend']['mlx_available']}, "
+        f"numpy={result['backend']['numpy_version']}, "
+        f"fallback={result['backend']['deterministic_fallback']}).",
+        f"- **Unified memory-conditioned LM & hippocampus**: "
+        f"train loss {result['unified_lm']['train_before']:.3f} -> {result['unified_lm']['train_after']:.3f}, "
+        f"probe loss {result['unified_lm']['probe_before']:.3f} -> {result['unified_lm']['probe_after']:.3f}, "
+        f"free-gen QA {result['unified_lm']['qa_before']:.0%} -> {result['unified_lm']['qa_after']:.0%}, "
+        f"rollback_verified={result['unified_lm']['rollback']}, leaks={result['unified_lm']['leaks']}.",
+        f"- **2.5D first-person village view**: lighting={result['view_25d']['lighting']}, "
+        f"weather={result['view_25d']['weather']}, svg_valid={result['view_25d']['svg_valid']} "
+        f"({result['view_25d']['svg_bytes']} bytes), leaks={result['view_25d']['leak_hits']}.",
+        f"- **Learned cognition & curiosity**: world error {result['cognition']['world_error_early']:.3f} -> "
+        f"{result['cognition']['world_error_late']:.3f} (reduced={result['cognition']['error_reduced']}), "
+        f"unseen_social_adapted={result['cognition']['unseen_social_adapted']}, "
+        f"delayed_apology_handled={result['cognition']['delayed_apology_handled']}, "
+        f"ambiguous_handled={result['cognition']['ambiguous_handled']}, "
+        f"curiosity_chose_novel={result['cognition']['curiosity_chose_novel']}, leaks={result['cognition']['leak_hits']}.",
+        f"- **Evolving village chronicle (90d)**: {result['evolving_world']['total_events']} total events, "
+        f"days 1-40 novel={result['evolving_world']['early_novel_1_40']}, "
+        f"days 50-90 novel={result['evolving_world']['late_novel_50_90']}, "
+        f"bridge_repaired={result['evolving_world']['bridge_repaired']}, "
+        f"crops_harvested={result['evolving_world']['crops_harvested']}, "
+        f"visitors_met={result['evolving_world']['visitors_met']}, "
+        f"villager_arcs_completed={result['evolving_world']['villager_arcs_completed']}/6, "
+        f"leaks={result['evolving_world']['leak_hits']}.",
+        f"- **Continuous longitudinal session (7d + restart)**: "
+        f"continuous_after_restart={result['longitudinal']['continuous_after_restart']}, "
+        f"backups_kept={result['longitudinal']['backups_kept']}, "
+        f"journal_entries={result['longitudinal']['journal_entries']}, "
+        f"vocab_end={result['longitudinal']['vocab_end']}, leaks={result['longitudinal']['leak_hits']}.",
         "", "## Field checks", "",
         f"Market recognised at {result['angles']} degrees. A wall and night each hid it.",
         f"The shortcut took {len(result['shortcut'])-1} steps. Blocking the bridge restored the {len(result['detour'])-1}-step ford route.",

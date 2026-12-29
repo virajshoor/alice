@@ -44,6 +44,15 @@ scores separately and honestly.
 - **Relationships**: 6 residents (distinct profiles=6/6, responses=6/6, trajectories=6/6), max trust=0.866 (< 1.0 saturation cap), leaks=0.
 - **Reedwick**: 8 places, 5 people, symmetric=True, lost-and-recovered=True (2 steps), leaks=0.
 
+## Alice 3.0 evaluations (Pillars 1-5)
+
+- **Array backend**: active=numpy (mlx_available=False, numpy=2.5.5, fallback=numpy).
+- **Unified memory-conditioned LM & hippocampus**: train loss 5.689 -> 1.350, probe loss 5.633 -> 4.589, free-gen QA 0% -> 100%, rollback_verified=True, leaks=0.
+- **2.5D first-person village view**: lighting=day, weather=sunless, svg_valid=True (1711 bytes), leaks=0.
+- **Learned cognition & curiosity**: world error 0.200 -> 0.000 (reduced=True), unseen_social_adapted=True, delayed_apology_handled=True, ambiguous_handled=True, curiosity_chose_novel=True, leaks=0.
+- **Evolving village chronicle (90d)**: 74 total events, days 1-40 novel=37, days 50-90 novel=23, bridge_repaired=True, crops_harvested=4, visitors_met=5, villager_arcs_completed=6/6, leaks=0.
+- **Continuous longitudinal session (7d + restart)**: continuous_after_restart=True, backups_kept=3, journal_entries=7, vocab_end=20, leaks=0.
+
 ## Field checks
 
 Market recognised at [-18, 0, 18] degrees. A wall and night each hid it.
