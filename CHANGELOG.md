@@ -1,5 +1,27 @@
 # Alice
 
+## 3.0.0
+
+### Pillar 1 — Unified memory-conditioned LM, hippocampus & optional MLX backend
+- Added pluggable array backend (`src/alice/slm/backend.py`) that detects Apple Silicon MLX when installed and falls back deterministically to NumPy (`active=numpy`, `numpy=2.5.5`, zero extra dependencies).
+- Added fast-vs-slow hippocampal consolidation (`src/alice/slm/hippocampus.py`) with low-rank output-projection updates, episodic memory-conditioned free generation, and strict held-out probe rollback (`unified_lm_eval(seed=0)`: train loss `5.689 -> 1.350`, probe loss `5.633 -> 4.589`, free-gen QA `0% -> 100%`, `rollback_verified=True`, `0` leaks), wired into nightly sleep growth (`src/alice/slm/growth.py`).
+
+### Pillar 2 — Live 2.5D embodiment in CLI/Web UI & offline two-way voice
+- Added first-person 2.5D procedural village renderer (`src/alice/render25d.py`) producing ASCII and valid inline SVG views (`1,711` bytes, time-of-day lighting, rain/fog weather, landmark silhouettes, nearby residents, `0` leaks).
+- Wired `EmbodimentLoop` directly into caregiver conversation (`src/alice/talk.py`): background live ticks (`--live`), `/live`, `/touch`, `/sound`, and `/view25d` in both CLI and web UI (live SVG panel + touch/sound event controls), plus offline two-way voice (`src/alice/voice.py`: piper-first TTS and `whisper-cli`/`whisper.cpp` STT via `shell=False`, cleanly degrading to text).
+
+### Pillar 3 — Learned world & social predictors + epistemic curiosity
+- Added learned online predictors (`src/alice/cognition.py`) integrated into `Life` (`src/alice/life.py`): `WorldPredictor` reduces action-effect prediction error (`0.200 -> 0.000`), `SocialPredictor` generalizes to unseen residents, delayed apologies, and ambiguous tone, and `EpistemicCuriosity` selects high-information-gain goals (`curiosity_chose_novel=True`, `0` leaks).
+
+### Pillar 4 — Evolving village chronicle (breaking the Day-40 novelty plateau)
+- Added open-ended village chronicle (`src/alice/village_life.py`) layered cleanly alongside `CheckedWorld` (preserving `0` contradictions across 2,160 hours): seasonal crop planting/harvesting (`4` harvests), multi-day bridge storm & cooperative repair (`bridge_repaired=True`), 5 named visiting travelers, 6/6 completed villager multi-week arcs, and persistent Alice-placed artefacts (`74` events over 90 days; `37` novel days 1–40, `23` novel days 50–90, `0` leaks).
+
+### Pillar 5 — One Continuous Alice longitudinal runner
+- Added continuous life runner (`src/alice/longitudinal.py`) with `DailySession` wake/live/talk/sleep cycles, rolling versioned backups (`backups_kept=3`), JSONL longitudinal metrics (`vocab`, `probe_ppl`, `trust`, `novelty`, `leaks`, `refusals`), markdown progress reports, and `--admin`-guarded reset (`longitudinal_eval(days=7)`: `continuous_after_restart=True`, `7` journal entries, `0` leaks).
+
+### Verification & release
+- Extended `src/alice/field_report.py` with deterministic Pillar 1–5 evaluations and leak assertions, expanded test suite from 152 to **191 passing tests** (+39 new tests, 0 weakened/deleted), verified 10/10 byte-identical proof artifacts across two independent runs (`SHA256SUMS` 10/10 OK), and bumped version to `3.0.0`.
+
 ## 2.0.0
 
 ### Phase A — Speech, the boss fight

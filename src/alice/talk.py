@@ -12,6 +12,9 @@ from .village import heard
 from .world import NAMES
 from .observe import snapshot as observe_snapshot, format_observation
 from .voice import VoiceIO, append_transcript
+from .loop import EmbodimentLoop
+from .touch import TouchEvent
+from .render25d import render_25d_frame, render_25d_svg
 
 SAFE = words("""hello hi good morning afternoon evening night Alice I am Viraj Naise
 how are you feeling feel today what is your name where were born why here who made
@@ -56,15 +59,107 @@ def _extract_topic(line):
 
 
 class Channel:
-    def __init__(self, life, transcript_path=None, voice=None):
+    def __init__(self, life, transcript_path=None, voice=None, live=False):
         self.life = life
         self.core = None
         self.transcript_path = transcript_path
         self.voice = voice
+        self.embodiment = EmbodimentLoop(life.world, life.body, life.mind.affect, mind=life.mind)
+        if live:
+            self.start_live()
+
+    def start_live(self, tick_ms=20):
+        """Start the continuous background embodiment loop."""
+        self.embodiment.start_live(tick_ms=tick_ms)
+
+    def stop_live(self):
+        """Stop the continuous background embodiment loop cleanly."""
+        self.embodiment.stop_live()
 
     def observe(self):
         """Read-only caregiver snapshot that never mutates Alice."""
         return observe_snapshot(self.life)
+
+    def _view_25d(self):
+        w, b, m = self.life.world, self.life.body, self.life.mind
+        pos = (b.x, b.y)
+        facing = self.embodiment.gaze_angle
+        mood = m.affect.label()
+        holding = b.holding or (b.bag[-1] if b.bag else None)
+        frame = render_25d_frame(w, pos=pos, facing=facing, mood=mood, holding=holding)
+        svg = render_25d_svg(w, pos=pos, facing=facing, mood=mood, holding=holding)
+        return dict(frame, svg=svg)
+
+    def live_state(self):
+        """Detached caregiver snapshot including 2.5D view and live embodiment telemetry."""
+        obs = self.observe()
+        loop = self.embodiment
+        obs["view_25d"] = self._view_25d()
+        obs["embodiment"] = dict(
+            now_ms=loop.now_ms,
+            gaze_angle=round(loop.gaze_angle, 1),
+            attention=dict(loop.attention),
+            current_plan=loop.current_plan,
+            is_speaking=loop.is_speaking,
+            interrupted=loop.interrupted,
+            last_sight=list(loop.last_sight),
+            last_sound=dict(loop.last_sound),
+            touch_reactions=list(loop.touch_reactions[-4:]),
+            spoken_tail=loop.spoken_text()[-160:],
+            voice=self.voice.status() if self.voice is not None else None,
+        )
+        return obs
+
+    def touch(self, source="Viraj", kind="touch", pressure=0.45, texture="warm",
+              temperature=0.65, held_by="", damage_signal=0.0):
+        """Deliver a tactile event into Alice's live loop, even mid-sentence."""
+        clean_source = source if source in NAMES or source == "Viraj" else "hand"
+        place = self.life.world.place((self.life.body.x, self.life.body.y))
+        ev = TouchEvent(
+            kind=kind,
+            source=clean_source,
+            place=place,
+            pressure=float(pressure),
+            texture=str(texture),
+            temperature=float(temperature),
+            damage_signal=float(damage_signal),
+            held_by=held_by or (clean_source if kind == "held" else ""),
+            time_ms=self.embodiment.now_ms,
+        )
+        self.embodiment.inject_touch(ev)
+        if not (self.embodiment._thread and self.embodiment._thread.is_alive()):
+            self.embodiment.run_for_ms(60, dt_ms=20)
+        return dict(
+            source=ev.source,
+            kind=ev.kind,
+            mid_sentence=bool(self.embodiment.touch_reactions and self.embodiment.touch_reactions[-1]["mid_sentence"]),
+            attention=dict(self.embodiment.attention),
+            mood=self.life.mind.affect.label(),
+            spoken=self.embodiment.spoken_text()[-120:],
+        )
+
+    def hear_event(self, source="river", kind="noise", bearing_deg=35.0,
+                   startle=False, words_text=""):
+        """Deliver a live auditory event (direction, speech, startle) into Alice's loop."""
+        payload = dict(
+            source=str(source),
+            kind=str(kind),
+            bearing_deg=float(bearing_deg),
+            startle=bool(startle),
+            words=str(words_text),
+            redirect_attention=True,
+        )
+        self.embodiment.inject_sound(payload)
+        if not (self.embodiment._thread and self.embodiment._thread.is_alive()):
+            self.embodiment.run_for_ms(60, dt_ms=20)
+        return dict(
+            source=payload["source"],
+            kind=payload["kind"],
+            gaze_angle=round(self.embodiment.gaze_angle, 1),
+            attention=dict(self.embodiment.attention),
+            interrupted=self.embodiment.interrupted,
+            mood=self.life.mind.affect.label(),
+        )
 
     def _record_manners(self, mind, speaker, act, line="", reply=""):
         entry = mind.courtesy.setdefault(speaker, {}).setdefault(
@@ -212,32 +307,50 @@ class Channel:
                 "stage": self.life.learning.get("stage", m.stage),
                 "topic": topic,
             })
+        if isinstance(reply, str) and reply:
+            self.embodiment.start_speaking(reply)
+            if not (self.embodiment._thread and self.embodiment._thread.is_alive()):
+                self.embodiment.run_for_ms(120, dt_ms=20)
         if self.voice is not None and isinstance(reply, str):
             self.voice.speak(reply)
         return reply
 
 
 PAGE = b"""<!doctype html><meta charset=utf-8><title>Village letters</title>
-<style>body{max-width:64em;margin:4vh auto;background:#faf5e7;color:#253c35;
-font:18px Georgia;padding:1em;display:grid;grid-template-columns:1.2fr 1fr;gap:1.5em}
-@media(max-width:800px){body{grid-template-columns:1fr}}
-input,button{padding:.55em;font:inherit}input{width:68%}
-p,pre{white-space:pre-wrap}pre{background:#f2ead7;padding:.8em;border-radius:6px;font:13px monospace;overflow:auto}
+<style>body{max-width:68em;margin:3vh auto;background:#faf5e7;color:#253c35;
+font:18px Georgia;padding:1em;display:grid;grid-template-columns:1.15fr 1fr;gap:1.5em}
+@media(max-width:860px){body{grid-template-columns:1fr}}
+input,button{padding:.5em;font:inherit}input{width:64%}
+p,pre{white-space:pre-wrap}pre{background:#f2ead7;padding:.7em;border-radius:6px;font:12px monospace;overflow:auto}
 .panel{border-left:1px solid #d5cab0;padding-left:1.2em}
-.meta{font-size:14px;color:#556b62}</style>
+.meta{font-size:14px;color:#556b62}.row{display:flex;flex-wrap:wrap;gap:.4em;margin:.5em 0}
+#scene svg{width:100%;max-width:360px;height:auto;border-radius:8px;border:1px solid #d5cab0;background:#ece2cb}</style>
 <section><h1>Letters to Alice</h1><p id=log></p>
 <form><label>Viraj <input maxlength=300 required></label><button>Send</button>
-<button type=button id=ask>Let Alice ask</button></form></section>
-<aside class=panel><h2>Caregiver view <span class=meta>(read-only)</span></h2>
-<button type=button id=refresh>Refresh view</button>
-<p class=meta id=status></p><pre id=view></pre><p class=meta id=rels></p></aside>
+<button type=button id=ask>Let Alice ask</button></form>
+<div class=row><button type=button id=touchGentle>Gentle touch</button>
+<button type=button id=touchHold>Hold hand</button>
+<button type=button id=soundRiver>River sound</button>
+<button type=button id=soundBird>Bird call</button></div></section>
+<aside class=panel><h2>Caregiver live view <span class=meta>(read-only)</span></h2>
+<button type=button id=refresh>Refresh live</button>
+<p class=meta id=status></p><div id=scene></div><p class=meta id=live></p>
+<pre id=view></pre><p class=meta id=rels></p></aside>
 <script>const field=document.querySelector('input'), log=document.querySelector('#log'),
-view=document.querySelector('#view'), status=document.querySelector('#status'), rels=document.querySelector('#rels');
-async function refresh(){try{let r=await fetch('/observe');if(!r.ok)return;let d=await r.json();
+view=document.querySelector('#view'), status=document.querySelector('#status'),
+rels=document.querySelector('#rels'), scene=document.querySelector('#scene'), live=document.querySelector('#live');
+async function refresh(){try{let r=await fetch('/live');if(!r.ok)r=await fetch('/observe');if(!r.ok)return;let d=await r.json();
 status.textContent=d.stage.name+' | '+d.season+' | '+d.mood.label+' | '+d.view.location+' | '+d.soundscape.weather;
-view.textContent=d.view.ascii;
+if(d.view_25d&&d.view_25d.svg)scene.innerHTML=d.view_25d.svg;
+if(d.embodiment)live.textContent='gaze '+d.embodiment.gaze_angle+' deg | attention '+d.embodiment.attention.source+' ('+d.embodiment.attention.modality+') | plan: '+d.embodiment.current_plan;
+view.textContent=(d.view_25d&&d.view_25d.ascii)?d.view_25d.ascii:d.view.ascii;
 rels.textContent=Object.entries(d.relationships).map(([k,v])=>k+': '+v.tier+' ('+v.trust.toFixed(2)+')').join(' | ');}catch{}}
+async function postJson(path,body){let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.ok?r.json():null;}
 document.querySelector('#refresh').onclick=refresh;
+document.querySelector('#touchGentle').onclick=async()=>{let r=await postJson('/touch',{kind:'touch',source:'Viraj',texture:'warm'});if(r)log.textContent+='[Touch: '+r.kind+' -> mood '+r.mood+']\\n';refresh();};
+document.querySelector('#touchHold').onclick=async()=>{let r=await postJson('/touch',{kind:'held',source:'Viraj',texture:'gentle'});if(r)log.textContent+='[Hold hand -> mood '+r.mood+']\\n';refresh();};
+document.querySelector('#soundRiver').onclick=async()=>{let r=await postJson('/sound',{source:'river',kind:'noise',bearing_deg:35});if(r)log.textContent+='[Sound: river -> gaze '+r.gaze_angle+' deg]\\n';refresh();};
+document.querySelector('#soundBird').onclick=async()=>{let r=await postJson('/sound',{source:'bird',kind:'noise',bearing_deg:-45});if(r)log.textContent+='[Sound: bird -> gaze '+r.gaze_angle+' deg]\\n';refresh();};
 document.querySelector('#ask').onclick=async()=>{try{let r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:'""'});
 if(r.ok){let q=await r.text();if(q)log.textContent+='Alice: '+q+'\\n\\n';refresh();}}catch{}};
 document.querySelector('form').onsubmit=async e=>{e.preventDefault();
@@ -246,10 +359,10 @@ try{let r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'applicatio
 body:JSON.stringify(field.value)});if(!r.ok)throw Error();
 log.textContent+='Viraj: '+field.value+'\\nAlice: '+await r.text()+'\\n\\n'; field.value='';refresh();}
 catch{log.textContent+='Delivery uncertain. Check the saved letters.\\n'}
-finally{field.disabled=false;field.focus()}};refresh();</script>"""
+finally{field.disabled=false;field.focus()}};refresh();setInterval(refresh,2500);</script>"""
 
 
-def serve(send, observe_fn=None, ask_fn=None):
+def serve(send, observe_fn=None, ask_fn=None, live_fn=None, touch_fn=None, sound_fn=None):
     class Letters(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.headers.get("Host") != "127.0.0.1:8765":
@@ -268,6 +381,13 @@ def serve(send, observe_fn=None, ask_fn=None):
                 self.end_headers()
                 self.wfile.write(json.dumps(observe_fn()).encode())
                 return
+            if self.path == "/live" and live_fn is not None:
+                self.send_response(200)
+                self.send_header("Content-Type","application/json; charset=utf-8")
+                self.send_header("X-Frame-Options","DENY")
+                self.end_headers()
+                self.wfile.write(json.dumps(live_fn()).encode())
+                return
             return self.send_error(404)
 
         def do_POST(self):
@@ -281,6 +401,38 @@ def serve(send, observe_fn=None, ask_fn=None):
                 self.send_header("Content-Type","text/plain; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(reply.encode())
+                return
+            if self.path == "/touch" and touch_fn is not None:
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < size <= 2048:
+                        raise ValueError
+                    data = json.loads(self.rfile.read(size))
+                    if not isinstance(data, dict):
+                        raise ValueError
+                except (ValueError, RecursionError):
+                    return self.send_error(400)
+                res = touch_fn(data)
+                self.send_response(200)
+                self.send_header("Content-Type","application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode())
+                return
+            if self.path == "/sound" and sound_fn is not None:
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < size <= 2048:
+                        raise ValueError
+                    data = json.loads(self.rfile.read(size))
+                    if not isinstance(data, dict):
+                        raise ValueError
+                except (ValueError, RecursionError):
+                    return self.send_error(400)
+                res = sound_fn(data)
+                self.send_response(200)
+                self.send_header("Content-Type","application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode())
                 return
             if self.path != "/turn":
                 return self.send_error(403)
@@ -311,24 +463,28 @@ def main():
     parser.add_argument("--state", default="alice_state.json")
     parser.add_argument("--transcript", default=None, help="optional JSONL transcript path")
     parser.add_argument("--voice", action="store_true", help="speak replies via local OS TTS when available")
+    parser.add_argument("--live", action="store_true", help="run continuous background embodiment loop")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--web",action="store_true")
     mode.add_argument("--demo",action="store_true")
     args = parser.parse_args()
     voice = VoiceIO(enabled=args.voice) if args.voice else None
     if args.demo:
-        channel = Channel(Life(), transcript_path=args.transcript, voice=voice)
-        for line in DEMO:
-            print("Viraj:",line,"\nAlice:",channel.turn(line))
-        q = channel.ask_unprompted("Viraj")
-        if q:
-            print("Alice (asks):", q)
+        channel = Channel(Life(), transcript_path=args.transcript, voice=voice, live=args.live)
+        try:
+            for line in DEMO:
+                print("Viraj:",line,"\nAlice:",channel.turn(line))
+            q = channel.ask_unprompted("Viraj")
+            if q:
+                print("Alice (asks):", q)
+        finally:
+            channel.stop_live()
         return
     try:
         life = Life.load(args.state)
     except FileNotFoundError:
         life = Life()
-    channel = Channel(life, transcript_path=args.transcript, voice=voice)
+    channel = Channel(life, transcript_path=args.transcript, voice=voice, live=args.live)
     def send(line):
         reply = channel.turn(line)
         life.save(args.state)
@@ -337,27 +493,64 @@ def main():
         q = channel.ask_unprompted("Viraj")
         life.save(args.state)
         return q
-    if args.web:
-        return serve(send, observe_fn=channel.observe, ask_fn=ask)
-    print("Alice caregiver channel • /observe /ask /step /help /quit")
-    while True:
-        try:
-            line = input("Viraj> ")
-        except EOFError:
-            return
-        if line == "/quit":
-            return
-        if line == "/help":
-            print("/observe (read-only view) /ask (Alice initiates) /step /quit")
-        elif line == "/observe":
-            print(format_observation(channel.observe()))
-        elif line == "/ask":
-            print("Alice>", ask())
-        elif line == "/step":
-            print(channel.step())
-            life.save(args.state)
-        else:
-            print("Alice>",send(line))
+    def on_touch(data):
+        res = channel.touch(
+            source=data.get("source", "Viraj"),
+            kind=data.get("kind", "touch"),
+            texture=data.get("texture", "warm"),
+        )
+        life.save(args.state)
+        return res
+    def on_sound(data):
+        res = channel.hear_event(
+            source=data.get("source", "river"),
+            kind=data.get("kind", "noise"),
+            bearing_deg=data.get("bearing_deg", 35.0),
+            startle=bool(data.get("startle", False)),
+            words_text=data.get("words", ""),
+        )
+        life.save(args.state)
+        return res
+    try:
+        if args.web:
+            return serve(send, observe_fn=channel.observe, ask_fn=ask,
+                         live_fn=channel.live_state, touch_fn=on_touch, sound_fn=on_sound)
+        print("Alice caregiver channel • /observe /view25d /touch /sound /ask /step /listen /help /quit")
+        while True:
+            try:
+                line = input("Viraj> ")
+            except EOFError:
+                return
+            if line == "/quit":
+                return
+            if line == "/help":
+                print("/observe /view25d /touch /sound /ask /step /listen <wav> /quit")
+            elif line == "/observe":
+                print(format_observation(channel.observe()))
+            elif line == "/view25d":
+                print(channel.live_state()["view_25d"]["ascii"])
+            elif line == "/touch":
+                print(on_touch({"kind": "touch", "source": "Viraj"}))
+            elif line == "/sound":
+                print(on_sound({"source": "river", "kind": "noise", "bearing_deg": 35.0}))
+            elif line.startswith("/listen "):
+                wav = line[8:].strip()
+                io = voice or VoiceIO(enabled=True)
+                heard_audio = io.listen_audio(wav, input_fn=lambda _: "")
+                if heard_audio["text"]:
+                    print(f"[{heard_audio['source']}] {heard_audio['text']}")
+                    print("Alice>", send(heard_audio["text"]))
+                else:
+                    print("No speech detected.")
+            elif line == "/ask":
+                print("Alice>", ask())
+            elif line == "/step":
+                print(channel.step())
+                life.save(args.state)
+            else:
+                print("Alice>",send(line))
+    finally:
+        channel.stop_live()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Alice Zuberg · 2.0.0
+# Alice Zuberg · 3.0.0
 
 Alice is a local offline experiment in modeling a fluctlight. She lives in a village (with Reedwick across the river), senses the world through continuous embodied loops, trains small local NumPy decoders while sleeping, and speaks with Viraj and village residents. Nothing in this codebase establishes consciousness or subjective experience, and no 7B model exists (the 6.98B figure in `slm/model.py` is parameter arithmetic only).
 
@@ -66,7 +66,7 @@ encryption or multiwriter support. Keep a copy before trying a legacy save.
 
 [30 days](PROOF.md) · [90 days](PROOF90.md) · [field & speech](FIELD.md) · [release notes](RELEASE.md)
 
-The 90-day strict script (2,160 hours) recorded 0 contradictions, 0 meta leaks across 368,104 scanned items, 100% refusal integrity, 24 rude encounters and 24 voluntary repairs, and nightly BPE probe PPL dropping from 18.024 -> 15.335 (30d) and 19.218 -> 15.668 (90d; min 14.472). Alice reached the adult curriculum on day 49 and visited Reedwick on days 51–53. Unassisted raw BPE free-generation life QA remains 0/36; the separate 3-layer 4-head width-64 grounded word decoder (112,128 params) scores 100% with episodic retrieval (4/4 probes on days 7/30/90, 3/4 on day 14) and 20% (name only) without retrieval. No evidence here establishes consciousness, general reasoning or fluent independent speech.
+The 90-day strict script (2,160 hours) recorded 0 contradictions, 0 meta leaks across 368,104 scanned items, 100% refusal integrity, 24 rude encounters and 24 voluntary repairs, and nightly BPE probe PPL dropping from 18.024 -> 15.335 (30d) and 19.218 -> 15.668 (90d; min 14.472). Alice reached the adult curriculum on day 49 and visited Reedwick on days 51–53. Unassisted raw BPE free-generation life QA (`temperature=1.0`) remains 0/36; the separate 3-layer 4-head width-64 grounded word decoder (112,128 params) scores 100% with episodic retrieval (4/4 probes on days 7/30/90, 3/4 on day 14) and 20% (name only) without retrieval; the Pillar 1 unified memory-conditioned LM & hippocampus consolidation eval improves train loss 5.689 -> 1.350, probe loss 5.633 -> 4.589, and free-gen QA 0% -> 100% with probe rollback verified. No evidence here establishes consciousness, general reasoning or fluent independent speech.
 
 ## Talking with Viraj
 
@@ -80,28 +80,33 @@ writer at a time.
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
 python3 -m alice.demo
 python3 -m alice.talk --demo
-python3 -m alice.talk --transcript letters.jsonl --voice
+python3 -m alice.talk --live --transcript letters.jsonl --voice
 python3 -m alice.talk --web
+python3 -m alice.longitudinal --state alice_life.json --days 1 --report
 python3 -m alice.cli --core slm --strict --state alice_state.json
 ```
 
 Open http://127.0.0.1:8765/ locally for the web mode (loopback only, no auth).
 Both the CLI and web UI include a read-only caregiver `/observe` view (current
 ASCII render, soundscape, mood, stage, recent memories, relationship map) that
-never mutates Alice's state or leaks into her world, plus `/ask` so Alice can
-initiate a question. Optional OS voice output (`--voice`) uses local system
-tools (`say`, `espeak-ng`, `espeak`, `spd-say`) via `shell=False` and degrades
-cleanly to text when unavailable. Destructive actions (`/reset`, `/rollback`,
-`/edit-memory`) require `--admin`, print an explicit warning, and reject meta
-leaks before writing.
+never mutates Alice's state or leaks into her world, a live 2.5D first-person
+SVG/ASCII village view (`/live`, `/view25d`) with interactive `/touch` and
+`/sound` events wired to `EmbodimentLoop`, plus `/ask` so Alice can initiate a
+question. Optional offline two-way voice uses local binaries (`piper`, `say`,
+`espeak-ng`, `espeak`, `spd-say` for TTS; `whisper-cli`, `whisper.cpp`, `whisper`
+for STT) via `shell=False` and degrades cleanly to text when unavailable.
+Destructive actions (`/reset`, `/rollback`, `/edit-memory`) require `--admin`,
+print an explicit warning, and reject meta leaks before writing.
 
-## Embodied senses, mind and world
+## Embodied senses, mind, evolving world and continuous life
 
-- **Unified live loop (`alice.loop.EmbodimentLoop`)**: vision, hearing, touch, interoception, affect, planning and chunked speech run concurrently with realistic latencies so touch mid-sentence registers inline, sounds redirect gaze and interrupt naturally, and body state modulates speech in real time. Bound episodes support cross-modal recall (`picture_from_sound`, `name_from_sight`, `recall_from_touch`).
+- **Unified memory-conditioned LM, hippocampus & optional MLX backend (`alice.slm.backend`, `alice.slm.hippocampus`, `alice.slm.growth`)**: fast-vs-slow low-rank consolidation into the nightly LM with strict held-out probe rollback, plus automatic Apple Silicon MLX detection with deterministic NumPy fallback.
+- **Unified live loop & 2.5D view (`alice.loop.EmbodimentLoop`, `alice.render25d`)**: vision, hearing, touch, interoception, affect, planning and chunked speech run concurrently with realistic latencies in both tests and `alice.talk`, rendered in live 2.5D SVG/ASCII (`lighting`, `weather`, landmarks, nearby residents). Bound episodes support cross-modal recall (`picture_from_sound`, `name_from_sight`, `recall_from_touch`).
 - **Learned live vision (`alice.slm.vision`) & hearing (`alice.slm.acoustic`, `alice.hearing`)**: `VisionStream` (glance/normal/squint effort modes, motion detection, tracking, learned prototypes, day/night/rain degradation, occlusion-as-unknown) and `HearingStream` (learned voice ID, stereo localisation, speech vs noise, startle/habituation, quiet-place preference).
-- **Mind & world (`reasoning.py`, `self_model.py`, `journal.py`, `slm/consolidation.py`, `world.py`, `social.py`, `journey.py`)**: second-order theory of mind and deception detection (20/20), multi-day planning with contingencies, verified grounded autobiography, sleep replay consolidation, boredom-driven curiosity projects, living village routines/festivals/wear, six distinct non-saturating relationships, and an 8-place Reedwick geography with route learning and lost-and-recover navigation.
+- **Learned cognition & curiosity (`alice.cognition`)**: online `WorldPredictor` (action-effect error `0.200 -> 0.000`), `SocialPredictor` (unseen resident generalization, delayed apologies, ambiguous tone), and `EpistemicCuriosity` information-gain goal selection, alongside second-order theory of mind (20/20), multi-day planning, verified grounded autobiography, and sleep consolidation.
+- **Evolving village chronicle (`alice.village_life`) & continuous life (`alice.longitudinal`)**: open-ended 90-day village chronicle (crops, bridge storm & cooperative repair, 5 visitors, 6/6 villager arcs, persistent artefacts; 23 novel events in days 50–90) layered cleanly over `CheckedWorld` with 0 contradictions, plus `DailySession` continuous life runner with rolling backups and JSONL longitudinal metrics.
 
-Reproduce the full test suite (152 tests), 30/90-day proofs, and companion evidence:
+Reproduce the full test suite (191 tests), 30/90-day proofs, and companion evidence:
 
 ```sh
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1

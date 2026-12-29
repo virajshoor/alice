@@ -753,5 +753,70 @@
     ],
     "voice_offline_fallback_ok": true
   },
+  "backend": {
+    "active": "numpy",
+    "mlx_available": false,
+    "numpy_version": "2.5.5",
+    "deterministic_fallback": "numpy"
+  },
+  "unified_lm": {
+    "accepted": true,
+    "train_before": 5.689013254271063,
+    "train_after": 1.3499742381392188,
+    "probe_before": 5.633281124724506,
+    "probe_after": 4.588961516418621,
+    "rank": 8,
+    "rows": 10,
+    "rollback": true,
+    "qa_before": 0.0,
+    "qa_after": 1.0,
+    "answers": [
+      "Alice",
+      "well",
+      "calm",
+      "water"
+    ],
+    "leaks": 0
+  },
+  "view_25d": {
+    "lighting": "day",
+    "weather": "sunless",
+    "caption": "Sunlight falls on the lane.",
+    "visible_residents": [],
+    "svg_bytes": 1711,
+    "svg_valid": true,
+    "leak_hits": 0
+  },
+  "cognition": {
+    "world_error_early": 0.2,
+    "world_error_late": 0.0,
+    "error_reduced": true,
+    "unseen_social_adapted": true,
+    "delayed_apology_handled": true,
+    "ambiguous_handled": true,
+    "curiosity_chose_novel": true,
+    "leak_hits": 0
+  },
+  "evolving_world": {
+    "days": 90,
+    "total_events": 74,
+    "early_novel_1_40": 37,
+    "late_novel_50_90": 23,
+    "bridge_repaired": true,
+    "crops_harvested": 4,
+    "visitors_met": 5,
+    "artefacts_noticed": 1,
+    "villager_arcs_completed": 6,
+    "leak_hits": 0
+  },
+  "longitudinal": {
+    "days": 7,
+    "continuous_after_restart": true,
+    "backups_kept": 3,
+    "journal_entries": 7,
+    "vocab_end": 20,
+    "refusals": 0,
+    "leak_hits": 0
+  },
   "leaks": []
 }

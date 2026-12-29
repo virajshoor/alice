@@ -1,6 +1,6 @@
-# Alice 2.0.0 · release review notes
+# Alice 3.0.0 · release review notes
 
-Release candidate for Viraj (prepared on branch `alice-2.0`; merge and `v2.0.0` tag require Viraj's approval and are **not** applied automatically). All six phases (A–F) are stacked as per-phase commits in one PR.
+Prepared on branch `alice-3.0` from `main` (`49c597b`). Builds on Alice 2.0.0 across five pillars: unified memory-conditioned LM with fast-vs-slow hippocampal consolidation and optional MLX/NumPy backend, live 2.5D embodied CLI/web UI with offline two-way voice, learned world/social predictors and epistemic curiosity, an evolving 90-day village chronicle, and a continuous longitudinal life runner.
 
 > **Honesty notice**: Alice is a deterministic offline software simulation and small local NumPy language model experiment. Nothing in this release establishes consciousness, sentience, or subjective experience. No 7B model has been trained — the 6.98B figure in `src/alice/slm/model.py` (`TARGET`) is parameter arithmetic only.
 
@@ -18,17 +18,28 @@ python3 -m alice.field_report
 shasum -a 256 -c SHA256SUMS
 ```
 
-- **Unit test suite**: **152 tests OK** (up from 60 tests at `19b6b5a9` baseline; +92 new tests, zero weakened or deleted assertions).
+- **Unit test suite**: **191 tests OK** (up from 152 tests in 2.0.0 and 60 at `19b6b5a9`; +39 new tests in 3.0.0, zero weakened or deleted assertions).
 - **Offline & dependency isolation**: NumPy is imported **only** inside `src/alice/slm/`; all other modules use Python stdlib only. No network calls, API keys, `shell=True`, or `eval`.
-- **Leak scan**: **0 meta leaks** across 51,339 scanned items (30d), 368,104 scanned items (90d), all stage speech samples, `FIELD.md`, `field.json`, dreams, and `alice.demo`.
+- **Leak scan**: **0 meta leaks** across 51,339 scanned items (30d), 368,104 scanned items (90d), all stage speech samples, all five Alice 3.0 Pillar evaluations, `FIELD.md`, `field.json`, dreams, and `alice.demo`.
 - **World consistency**: **0 contradictions** across 720 hours (30d) and 2,160 hours (90d) under `CheckedWorld`.
 - **Refusal integrity**: **1.00** (30/30 days and 90/90 days); refusals persist across restarts and bypass generation completely (verified for Viraj and villagers).
 
-## Baseline (`19b6b5a9`) vs Alice 2.0.0
+## Alice 3.0.0 evaluations (Pillars 1–5 in `FIELD.md` / `field.json`)
 
-| Measurement | Baseline 30d | 2.0.0 Day 30 | Baseline 90d | 2.0.0 Day 90 |
+| Pillar | Module(s) | Measured result (deterministic `seed=0`) | Leaks |
+|---|---|---|---:|
+| 1. Array backend | `slm/backend.py` | `active=numpy` (`mlx_available=False`, `numpy=2.5.5`, `fallback=numpy`) | 0 |
+| 1. Unified memory-conditioned LM & hippocampus | `slm/hippocampus.py`, `slm/growth.py` | train loss `5.689 -> 1.350`, probe loss `5.633 -> 4.589`, free-gen QA `0% -> 100%`, `rollback_verified=True` | 0 |
+| 2. Live 2.5D village view & embodiment UI | `render25d.py`, `talk.py`, `voice.py` | `lighting=day`, `weather=sunless`, `svg_valid=True` (`1,711` bytes); live `/live`, `/touch`, `/sound`, CLI `--live`, offline piper/whisper fallback | 0 |
+| 3. Learned cognition & epistemic curiosity | `cognition.py`, `life.py` | world error `0.200 -> 0.000` (`reduced=True`), `unseen_social_adapted=True`, `delayed_apology_handled=True`, `ambiguous_handled=True`, `curiosity_chose_novel=True` | 0 |
+| 4. Evolving village chronicle (90d) | `village_life.py`, `life.py` | `74` events, days 1–40 novel=`37`, days 50–90 novel=`23`, `bridge_repaired=True`, `crops_harvested=4`, `visitors_met=5`, `villager_arcs_completed=6/6` | 0 |
+| 5. Continuous longitudinal life (7d + restart) | `longitudinal.py` | `continuous_after_restart=True`, `backups_kept=3`, `journal_entries=7`, `vocab_end=20`, `--admin` reset guard | 0 |
+
+## Baseline (`19b6b5a9`) vs Alice 3.0.0 (30d & 90d deterministic proofs)
+
+| Measurement | Baseline 30d | 3.0.0 Day 30 | Baseline 90d | 3.0.0 Day 90 |
 |---|---:|---:|---:|---:|
-| Unit tests passing | 60 | 152 | 60 | 152 |
+| Unit tests passing | 60 | **191** | 60 | **191** |
 | Meta leaks / world contradictions | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | Refusal integrity | 1.00 | 1.00 | 1.00 | 1.00 |
 | Nightly BPE probe PPL (final) | 18.024 | **15.335** | 19.218 | **15.668** |
@@ -41,7 +52,8 @@ shasum -a 256 -c SHA256SUMS
 | Causal action-effect matches | — | 458 / 458 (100%) | — | 1,293 / 1,307 (98.9%) |
 | Completed delivery plans / replans | — | 16 / 17 | — | 72 / 39 |
 | Four-step / total completed projects | — | 99 / 141 | — | 117 / 272 |
-| Raw BPE free-gen life QA | 0/24 | 0/24 | 0/36 | 0/36 |
+| Raw BPE free-gen life QA (`temperature=1.0`) | 0/24 | 0/24 | 0/36 | 0/36 |
+| Unified memory-conditioned LM free-gen QA | — | **0% -> 100%** | — | **0% -> 100%** |
 
 ### Word decoder & life QA (separate, honest modes)
 
@@ -54,36 +66,29 @@ The scaled NumPy word decoder (`src/alice/slm/dialogue.py`: 3 layers, 4 heads, w
 | 30d | 30 | adolescent | 1/4 | 1/4 | 4/4 | 4/4 | 100% | 20% | 20% |
 | 90d | 90 | adult | 1/4 | 1/4 | 4/4 | 4/4 | 100% | 20% | 20% |
 
-### Stage speech samples (Day 90 snapshot, 0 leaks)
-
-- **Infant**: `name`: "I'm Alice." · `where`: "In the market." · `feel`: "Feel joyful." · `need`: "Need autonomy." · `remember`: "Remember Jun."
-- **Child**: `name`: "My name is Alice." · `where`: "I am at the market." · `feel`: "I feel joyful." · `need`: "Right now I need autonomy." · `remember`: "I was thinking about Jun."
-- **Adolescent**: `name`: "My name is Alice. What's yours?" · `where`: "I am at the market. Where are you?" · `feel`: "I feel joyful. And you?" · `need`: "Right now I need autonomy. What about you?" · `remember`: "I was thinking about Jun. Do you remember too?"
-- **Adult**: `name`: "My name is Alice. What would you like me to call you?" · `where`: "I am at the market. What can you see from where you are?" · `feel`: "I feel joyful. How has your day been so far?" · `need`: "Right now I need autonomy. What would help you most today?" · `remember`: "I was thinking about Jun. How is Jun these days?"
-
 ## Embodied senses, mind, world & caregiver evaluations (`FIELD.md` / `field.json`)
 
 - **Live vision (`evaluate_vision`)**: novel-angle **92.1%**, moving **90.9%**, night **91.9%**, rain **85.2%**, occlusion-as-unknown **100.0%**, track continuity **100.0%** (16 learned prototypes; replaces supervised colour signatures).
 - **Live hearing (`hearing_eval`)**: speaker ID **100.0%**, side accuracy **100.0%**, mean bearing error **0.78 deg**, mean distance error **0.056**, speech vs noise **100.0%**.
-- **Unified embodiment loop (`EmbodimentLoop`)**: deterministic & threaded concurrency tests confirm touch mid-sentence registers and reacts inline, sound during vision redirects gaze and interrupts speech naturally, interoception/body state changes speech modulation, and bound episodes recall cross-modally by sound, sight, or touch.
+- **Unified embodiment loop (`EmbodimentLoop` + live `talk.py`)**: deterministic & threaded concurrency tests confirm touch mid-sentence registers and reacts inline, sound during vision redirects gaze and interrupts speech naturally, interoception/body state changes speech modulation, bound episodes recall cross-modally, and the live UI serves `/live`, `/touch`, and `/sound` alongside the 2.5D SVG view.
 - **Theory of mind (`tom_eval`)**: **20/20 (100.0%)** across first-order false belief, second-order belief, deception vs honest-mistake detection, and perspective-taking planning.
 - **Sleep consolidation (`sleep_consolidation_eval`)**: next-day recall **0.838 -> 1.000 (+0.162)**, speech loss **5.782 -> 3.616 (-2.165)**, forgetting curve measured across days 1/3/7/14, **0 dream leaks**.
 - **Autobiography grounding (`verify_grounding`)**: **grounded=True** (0 ungrounded mentions, 0 leaks) replaying recorded weekly triggers and autobiography chapters.
 - **Relationships (`relationship_eval` & 90d proof)**: 6/6 distinct profiles, responses, and trajectories across Mira, Sol, Pia, Jun, Ivo, Uma; non-saturating trust cap (**max 0.866 < 1.0**); 90d final trust ranges from -0.02 (Uma, guarded) to 0.84 (Pia, confidant).
-- **Reedwick (`reedwick_eval`)**: 8 places, 5 residents, symmetric geography, route learning (2 steps), lost-and-recover (2 steps), **0 leaks**.
-- **Caregiver tools (`observe.py`, `voice.py`, `talk.py`, `cli.py`)**: read-only `/observe` produces zero state mutation, `--admin` gates `/reset`, `/rollback`, and `/edit-memory` (with meta-leak rejection), and optional OS TTS/STT degrades cleanly to text when absent.
+- **Reedwick (`reedwick_eval`)**: 8 places, 5 people, symmetric geography, route learning (2 steps), lost-and-recover (2 steps), **0 leaks**.
+- **Caregiver tools (`observe.py`, `voice.py`, `talk.py`, `cli.py`, `longitudinal.py`)**: read-only `/observe` produces zero state mutation, `--admin` gates destructive resets/rollbacks/edits (with meta-leak rejection), and optional offline TTS (`piper` / `say` / `espeak-ng`) and STT (`whisper-cli` / `whisper.cpp`) degrade cleanly to text when binaries are absent.
 
 ## Honest limitations & cuts
 
-1. **Free-generation BPE life QA remains 0/36.** While nightly BPE probe perplexity improved substantially (19.218 -> 15.668) and the separate grounded word decoder reaches 100% with retrieval (4/4 probes, 5/5 QA on days 7/30/90), unassisted raw BPE continuation from a ~95K-param CPU NumPy model still cannot answer open-ended autobiographical questions without retrieval or intent scaffolding.
-2. **Without-retrieval word decoder QA is 20% (name only).** Episodic facts (`where`, `feel`, `need`, `remember`) come from retrieval conditioning; without retrieval only Alice's invariant name is produced reliably.
-3. **Long 90-day proof uses the deterministic hourly movement policy.** The live millisecond `EmbodimentLoop` and learned vision/hearing streams are verified in dedicated concurrency tests and `field_report.py` rather than running 2,160 hours at 10ms ticks.
-4. **Rule-assisted cognition and synthetic sensory signals.** Perspective taking, multi-day planning, weekly reflections, and Reedwick visits remain deterministic rules; vision uses 2D raycast strips and hearing uses synthesized stereo waveforms rather than real cameras/microphones.
-5. **No git tag created.** Ready for Viraj to tag `v2.0.0` after reviewing and merging this PR.
+1. **Raw byte-BPE free-generation QA (`evaluate.sample`) remains 0/36.** While nightly BPE probe PPL stays at 15.335 (30d) / 15.668 (90d) and the new Pillar 1 unified memory-conditioned LM (`Hippocampus` + `unified_lm_eval`) achieves **0% -> 100%** free-gen QA with probe loss dropping `5.633 -> 4.589`, unassisted `temperature=1.0` byte-level continuation from the ~95K-param CPU model still does not answer open-ended autobiographical prompts without retrieval/memory conditioning. Both numbers are reported separately.
+2. **Without-retrieval word decoder QA is 20% (name only).** Episodic facts (`where`, `feel`, `need`, `remember`) come from episodic retrieval conditioning; without retrieval only Alice's invariant name is produced reliably.
+3. **MLX acceleration is optional and unexercised in this environment.** `slm/backend.py` cleanly detects MLX when installed, but this reference environment has `mlx_available=False` and runs the deterministic NumPy backend (`numpy=2.5.5`).
+4. **Long 90-day proof uses the deterministic hourly movement policy.** The live millisecond `EmbodimentLoop` and learned vision/hearing streams are verified in dedicated concurrency tests, `talk.py --live`, and `field_report.py` rather than running 2,160 hours at 10ms ticks.
+5. **No git tag created.** Ready for Viraj to tag `v3.0.0` when desired.
 
-## Tag preparation (do not apply until Viraj approves)
+## Tag preparation (optional)
 
 ```sh
 git checkout main && git pull
-git tag -a v2.0.0 -m "Alice 2.0.0: grounded speech, live embodied senses, deeper mind, living world and caregiver tools"
+git tag -a v3.0.0 -m "Alice 3.0.0: unified memory-conditioned LM, live 2.5D embodiment, learned cognition, evolving village and continuous life"
 ```

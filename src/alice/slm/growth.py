@@ -240,6 +240,34 @@ def learn(mind, state, day=0):
     if rollback:
         model = Model.restore(prior)
         final = initial
+    # Fast-vs-slow hippocampal consolidation: replay lived memory-conditioned
+    # self-reflections mixed with broad village prose into a low-rank output
+    # adapter, folded into cortex ONLY when held-out probes and replay loss
+    # stay strictly within budget.
+    hippo_accepted = False
+    if not rollback and stage >= 1 and self_qa:
+        from .hippocampus import Hippocampus
+        hippo = Hippocampus(rank=12, seed=day)
+        recent_mem = next((e.text for e in reversed(mind.memory.episodes)
+                           if e.source == "experience" and e.people), "")
+        prefix = (recent_mem[:60] + " ") if recent_mem else ""
+        hippo_qa = [prefix + line + "\n" for _, line in safe(self_qa)]
+        hippo_prose = [text + "\n" for _, text in rotated[:24]]
+        hippo_rows = hippo_prose + hippo_qa * 3
+        if hippo_rows:
+            headroom = max(0.0, best + .075 - score(model, ids))
+            if headroom > 0.002:
+                cand_h, hrep = hippo.consolidate(
+                    model, tok, hippo_rows, ids, steps=28, lr=0.035,
+                    scale=0.6, max_probe_delta=min(0.015, headroom))
+                old_encoded = encode(old)
+                prior_old = score(Model.restore(prior), old_encoded)
+                cand_old = score(cand_h, old_encoded)
+                if hrep["accepted"] and (cand_old - prior_old) <= .024:
+                    model = cand_h
+                    delta = cand_old - prior_old
+                    final = score(model, recent)
+                    hippo_accepted = True
     state["cursor"] = len(mind.memory.episodes)
     # Failed attempts still contribute safe observations to future replay.
     pool = {row[1]: row for row in safe(state["replay"]) + examples}
