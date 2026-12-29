@@ -47,6 +47,19 @@ class Channel:
         self.core.fact = None
         return self.core.respond(mind,message,recalled)
 
+    def step(self):
+        life = self.life
+        before = len(life.mind.questions)
+        action, _ = life.step(multisensory=True)
+        if life.mind.ended:
+            return action
+        if len(life.mind.questions) > before:
+            question = heard(life.mind.questions[-1]["question"])
+            life.mind.dialogue.append(dict(speaker="Alice", line=question, reply="",
+                                           hour=life.world.hour))
+            return question
+        return action
+
     def turn(self, line, speaker="Viraj"):
         m = self.life.mind
         if m.ended:
@@ -158,7 +171,11 @@ def main():
             return
         if line == "/quit":
             return
-        print("Alice>",send(line))
+        if line == "/step":
+            print(channel.step())
+            life.save(args.state)
+        else:
+            print("Alice>",send(line))
 
 
 if __name__ == "__main__":

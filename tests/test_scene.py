@@ -1,6 +1,6 @@
 import unittest
 from src.alice.life import Life
-from src.alice.scene import capture, recall, recognise, view, visit, route
+from src.alice.scene import locate, capture, recall, recognise, view, visit, route
 from src.alice.slm.acoustic import hear, sound
 
 
@@ -35,5 +35,26 @@ class Scene(unittest.TestCase):
             self.assertEqual((a["voice"],a["distance"],a["lateral"]),(who,5,-.6))
         life = Life()
         e = capture(life,"Good morning","Mira")
+        self.assertEqual(locate(life.mind,view(life.world,(0,0),0)),(0,0))
+        self.assertTrue(hear(sound("Sol",0,0))["startle"])
         for cue in ("room","Mira","morning","garden"):
             self.assertEqual(recall(life.mind,cue),[e])
+
+    def test_hourly(self):
+        life = Life()
+        life.body.x = 2
+        life.step("talk",multisensory=True)
+        event = life.mind.encounters[-1]
+        self.assertEqual(event["audio"]["voice"],"Mira")
+        self.assertEqual(event["words"],life.mind.exchanges[-1]["reply"])
+
+    def test_frozen_gallery(self):
+        w = Life().world
+        frame = view(w,(0,0),0)
+        gallery = {}
+        recognise(frame,gallery,True)
+        anonymous = [[(d,rgb,None) for d,rgb,_ in row] for row in frame]
+        seen = recognise(anonymous,gallery)
+        self.assertIn("Mira",seen)
+        self.assertIn("flower",seen)
+        self.assertNotIn("market",seen)

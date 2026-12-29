@@ -69,13 +69,34 @@ def view(world, pos, angle, fov=80, width=81, height=32):
             label = kind if kind in BLOCK else None
             if offset < .42 and kind in PLACES.values():
                 label = kind
-            if offset < .26:
-                label = people.get(p, items.get(p, label))
+            # Separate the stall, resident and foreground goods in screen space.
+            side = (v-p[1])*cos(a)-(u-p[0])*sin(a)
+            if offset < .42 and kind not in BLOCK:
+                if abs(side) < .13 and p in people:
+                    label = people[p]
+                elif .18 < side < .30 and p in items:
+                    label = items[p]
             if label:
+                face = label in NAMES
+                item = label == items.get(p)
                 span = max(1, int(height*.48/d))
                 mid = height//2
-                for row in range(max(0,mid-span), min(height,mid+span)):
-                    frame[row][col] = d, shade(PALETTE.get(label,(151,90,60))), label
+                top = mid + (span//2 if item else -span)
+                bottom = mid + span
+                if face:
+                    top += int(span*abs(side)*3)
+                elif label in PLACES.values():
+                    top -= int(span*(.45-abs(side)))
+                rgb = PALETTE.get(label,(151,90,60))
+                for row in range(max(0,top), min(height,bottom)):
+                    color = rgb
+                    if face and row < top+span*.55:
+                        color = (237,183,134) if row > top else (72,42,26)
+                    elif label == "market" and row < mid-span*.35:
+                        color = (205,54,44) if int((side+.5)*10)%2 else (255,238,174)
+                    elif label in BLOCK and row != mid:
+                        color = tuple(int(c*.78) for c in rgb)
+                    frame[row][col] = d, shade(color), label
                 break
     return frame
 
@@ -83,7 +104,13 @@ def view(world, pos, angle, fov=80, width=81, height=32):
 def recognise(frame, gallery, learn=False):
     # Match illuminated colour ratios. Object IDs only supervise enrollment.
     found = set()
-    for depth, rgb, label in frame[len(frame)//2]:
+    middle = len(frame)//2
+    samples = list(frame[middle])
+    # Small objects sit below eye level.
+    for x, (d, _, _) in enumerate(frame[middle]):
+        if d is None:
+            samples.extend(row[x] for row in frame[middle+1:] if row[x][0] is not None)
+    for depth, rgb, label in samples:
         if depth is None:
             continue
         signature = ",".join(str(round(c/max(rgb)*100)) for c in rgb)
@@ -124,9 +151,11 @@ def capture(life, line="", speaker=None):
         x,y = x-body.x,y-body.y
         mix += sound(speaker, y*dx-x*dy, x*dx+y*dy)
     audio = hear(mix)
-    event = dict(sight=visible, place=ground(world,p)[0], audio=audio,
+    event = dict(position=list(p), sight=visible, place=ground(world,p)[0], audio=audio,
                  words=heard(line) if audio.get("voice") == speaker and speaker else "",
                  hour=world.hour)
+    if audio.get("startle"):
+        mind.affect.appraise(0, .7)
     mind.encounters.append(event)
     return event
 
@@ -135,3 +164,13 @@ def recall(mind, cue):
     return [e for e in reversed(mind.encounters) if cue in
             [*e["sight"], e["audio"].get("voice"), e["place"]] or
             cue.casefold() in e["words"].casefold()]
+
+
+def locate(mind, frame):
+    """Relocalize only on a unique, previously visited static view."""
+    visible = set(recognise(frame, mind.gallery)) - set(NAMES) - BLOCK
+    if not visible:
+        return None
+    matches = {tuple(e["position"]) for e in mind.encounters
+               if "position" in e and visible == set(e["sight"]) - set(NAMES) - BLOCK}
+    return next(iter(matches)) if len(matches) == 1 else None

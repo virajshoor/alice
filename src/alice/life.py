@@ -46,7 +46,7 @@ class Life:
                 self.record("befriend", tile["person"], "see")
         return view
 
-    def step(self, action=None):
+    def step(self, action=None, *, multisensory=False):
         if action is not None and action not in (
                 "walk", "turn", "rest", "pick", "open", "unlock", "eat", "warm",
                 "read", "talk", "give"):
@@ -111,6 +111,12 @@ class Life:
                              explanation=predicted, line=f"I {predicted} because I tried to {action}."))
         if ok:
             self.progress(action, here, person)
+        if multisensory:
+            from .scene import capture
+            if ok and action == "talk" and not m.ended:
+                capture(self, reply, person)
+            else:
+                capture(self)
         self.advance(1)
         if not ok:
             m.experience("failed " + action, -.3, [])
