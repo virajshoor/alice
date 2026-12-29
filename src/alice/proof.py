@@ -19,7 +19,7 @@ class Meter(AliceLanguageCore):
         return super().respond(*args)
 
 
-def run(days=30):
+def run(days=30, observe=None):
     audit = Audit()
     world = CheckedWorld()
     world.audit = audit
@@ -45,6 +45,8 @@ def run(days=30):
         if life.learning:
             consistent = reply.startswith(
                 f"I feel {m.affect.label()}. My strongest need is {m.drives.strongest()}.")
+        if observe and day in (7, 14, 30, 90):
+            observe(day, life)
         if day in (7, 30, 90):
             samples.extend(dict(day=day, **x) for x in sample(life))
         calls = core.calls
