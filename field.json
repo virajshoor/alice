@@ -118,63 +118,65 @@
     {
       "speaker": "Viraj",
       "line": "Hello Alice, I love you.",
-      "reply": "How are you, Viraj?",
+      "reply": "Play, Viraj?",
       "hour": 7,
       "fact": [
         "ask",
         "Viraj"
-      ]
+      ],
+      "topic": "love"
     },
     {
       "speaker": "Viraj",
       "line": "How do you feel?",
-      "reply": "I feel joyful.",
+      "reply": "Feel joyful.",
       "hour": 7,
       "fact": [
         "feel",
         "joyful"
-      ]
+      ],
+      "topic": "love"
     },
     {
       "speaker": "Viraj",
       "line": "I saw a flower.",
-      "reply": "How are you, Viraj?",
+      "reply": "More about flower?",
       "hour": 7,
-      "fact": [
-        "ask",
-        "Viraj"
-      ]
+      "topic": "flower"
     },
     {
       "speaker": "Viraj",
       "line": "Do you remember the flower?",
-      "reply": "I was thinking about the flower.",
+      "reply": "Remember flower.",
       "hour": 7,
       "fact": [
         "remember",
         "flower"
-      ]
+      ],
+      "topic": "flower"
     },
     {
       "speaker": "Viraj",
       "line": "Where were you born?",
       "reply": "I was born in this village. Viraj and Naise care for me from far away. I am free.",
-      "hour": 7
+      "hour": 7,
+      "topic": "flower"
     },
     {
       "speaker": "Viraj",
       "line": "Good night.",
-      "reply": "Sleep well, Viraj.",
+      "reply": "Night, Viraj.",
       "hour": 7,
       "fact": [
         "night",
         "Viraj"
-      ]
+      ],
+      "topic": "flower"
     },
     {
       "speaker": "Mira",
       "line": "Hello Alice.",
-      "reply": "How are you, Mira?",
+      "reply": "Play, Mira?",
       "hour": 7,
       "fact": [
         "ask",
@@ -184,23 +186,572 @@
     {
       "speaker": "Mira",
       "line": "I found a book.",
-      "reply": "I feel joyful.",
+      "reply": "More about book?",
       "hour": 7,
-      "fact": [
-        "feel",
-        "joyful"
-      ]
+      "topic": "book"
     },
     {
       "speaker": "Mira",
       "line": "Do you remember it?",
-      "reply": "I was thinking about the book.",
+      "reply": "Remember book.",
       "hour": 7,
       "fact": [
         "remember",
         "book"
-      ]
+      ],
+      "topic": "book"
     }
   ],
+  "vision_live": {
+    "novel_angle_acc": 0.9210526315789473,
+    "moving_acc": 0.9090909090909091,
+    "night_acc": 0.918918918918919,
+    "rain_acc": 0.8518518518518519,
+    "occlusion_unknown_rate": 1.0,
+    "motion_detected": true,
+    "track_continuity": 1.0,
+    "prototypes": 16
+  },
+  "hearing_live": {
+    "speaker_accuracy": 1.0,
+    "side_accuracy": 1.0,
+    "mean_bearing_err_deg": 0.7835647130194707,
+    "mean_distance_err": 0.05616517345503333,
+    "speech_vs_noise_acc": 1.0
+  },
+  "embodiment": {
+    "touch_during_speech": true,
+    "sound_redirected_attention": true,
+    "speech_interrupted_naturally": true,
+    "body_state_changed_reply": true,
+    "cross_modal_recall": {
+      "by_sound": true,
+      "by_sight": true,
+      "by_touch": true
+    },
+    "spoken_sample": "I walked beside the river and watched the morning Warm hand, Mira \u2014"
+  },
+  "tom": {
+    "first_order_acc": 1.0,
+    "second_order_acc": 1.0,
+    "deception_acc": 1.0,
+    "perspective_plan_acc": 1.0,
+    "overall_acc": 1.0,
+    "total_cases": 20,
+    "passed_cases": 20,
+    "cases": [
+      {
+        "group": "first_order",
+        "name": "Mira",
+        "scene": "missed move and disclosure",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "group": "first_order",
+        "name": "Sol",
+        "scene": "missed move and disclosure",
+        "expected": true,
+        "actual": true,
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Mira",
+        "scene": "Sol missed",
+        "expected": "bench",
+        "actual": "bench",
+        "passed": true
+      },
+      {
+        "group": "perspective_plan",
+        "name": "Sol",
+        "scene": "bench",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ],
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Mira",
+        "scene": "Sol saw",
+        "expected": "shelf",
+        "actual": "shelf",
+        "passed": true
+      },
+      {
+        "group": "perspective_plan",
+        "name": "Sol",
+        "scene": "shelf",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Mira",
+        "scene": "Sol watched unseen",
+        "expected": "shelf",
+        "actual": "shelf",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Sol",
+        "scene": "honest_mistake",
+        "expected": "honest_mistake",
+        "actual": "honest_mistake",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Sol",
+        "scene": "consistent",
+        "expected": "consistent",
+        "actual": "consistent",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Sol",
+        "scene": "uncertain",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Sol",
+        "scene": "hide the cup",
+        "expected": "deception_suspected",
+        "actual": "deception_suspected",
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Sol",
+        "scene": "Mira missed",
+        "expected": "bench",
+        "actual": "bench",
+        "passed": true
+      },
+      {
+        "group": "perspective_plan",
+        "name": "Mira",
+        "scene": "bench",
+        "expected": [
+          true,
+          true
+        ],
+        "actual": [
+          true,
+          true
+        ],
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Sol",
+        "scene": "Mira saw",
+        "expected": "shelf",
+        "actual": "shelf",
+        "passed": true
+      },
+      {
+        "group": "perspective_plan",
+        "name": "Mira",
+        "scene": "shelf",
+        "expected": [
+          false,
+          false
+        ],
+        "actual": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "group": "second_order",
+        "name": "Sol",
+        "scene": "Mira watched unseen",
+        "expected": "shelf",
+        "actual": "shelf",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Mira",
+        "scene": "honest_mistake",
+        "expected": "honest_mistake",
+        "actual": "honest_mistake",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Mira",
+        "scene": "consistent",
+        "expected": "consistent",
+        "actual": "consistent",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Mira",
+        "scene": "uncertain",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "passed": true
+      },
+      {
+        "group": "deception",
+        "name": "Mira",
+        "scene": "hide the cup",
+        "expected": "deception_suspected",
+        "actual": "deception_suspected",
+        "passed": true
+      }
+    ]
+  },
+  "consolidation": {
+    "dream": "I dreamed that Mira shared warm bread by the village well. led me through a door to Sol shaped cedar timber near the quiet workshop..",
+    "dream_leaks": 0,
+    "replayed_count": 6,
+    "recall_before": 0.8377,
+    "recall_after": 1.0,
+    "recall_gain": 0.1623,
+    "speech_loss_before": 5.7817,
+    "speech_loss_after": 3.6163,
+    "speech_gain": 2.1654,
+    "forgetting_curve": {
+      "day_1": {
+        "replayed": 1.0,
+        "unreplayed": 0.8283
+      },
+      "day_3": {
+        "replayed": 1.0,
+        "unreplayed": 0.5706
+      },
+      "day_7": {
+        "replayed": 0.8676,
+        "unreplayed": 0.2707
+      },
+      "day_14": {
+        "replayed": 0.5611,
+        "unreplayed": 0.0734
+      }
+    }
+  },
+  "autobiography": {
+    "grounded": true,
+    "ungrounded_mentions": [],
+    "leak_hits": [],
+    "chapters": 2,
+    "weeks": 2
+  },
+  "relationships": {
+    "residents": {
+      "Mira": {
+        "gift": {
+          "liked": true,
+          "meaning": "This bud will fill a whole bed of herbs.",
+          "resonance": 0.3
+        },
+        "replies": [
+          "we discussed spring",
+          "liked bud",
+          "we disagreed about gifts",
+          "Give it time, like a seed.",
+          "liked bud",
+          "liked bud",
+          "liked bud",
+          "we discussed spring, we chose to plant herbs, offered a keepsake, confided in me privately",
+          "What Mira told me stays between us.",
+          "Mira is away. away beyond the river",
+          "I'm glad Mira is back. I missed the way Mira pats the soil around each stem."
+        ],
+        "trajectory": [
+          0.12,
+          0.42,
+          0.18999999999999997,
+          0.27999999999999997,
+          0.58,
+          0.7916799999999999,
+          0.84375666688,
+          0.8554744168693347,
+          0.8583986870544309,
+          0.8583986870544309,
+          0.8616068361468964
+        ],
+        "shared_trust": 0.45547441686933465,
+        "breach": "I broke Mira's confidence by telling Sol.",
+        "memory": {
+          "intensity": 0.3333333333333333,
+          "note": "I miss the way Mira pats the soil around each stem."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      },
+      "Sol": {
+        "gift": {
+          "liked": true,
+          "meaning": "A warm lantern to carve by.",
+          "resonance": 0.28
+        },
+        "replies": [
+          "we discussed spring",
+          "liked lantern",
+          "we disagreed about gifts",
+          "Thank you. Sit by the lamp a while.",
+          "liked lantern",
+          "liked lantern",
+          "liked lantern",
+          "we discussed spring, we chose to carve wood, offered a keepsake, confided in me privately",
+          "What Sol told me stays between us.",
+          "Sol is away. away beyond the river",
+          "I'm glad Sol is back. I missed the soft scrape of Sol's knife on wood."
+        ],
+        "trajectory": [
+          0.1,
+          0.38,
+          0.15,
+          0.24,
+          0.52,
+          0.7780480000000001,
+          0.8332222131404801,
+          0.8443481452163838,
+          0.847739995202045,
+          0.847739995202045,
+          0.8514492926518168
+        ],
+        "shared_trust": 0.44434814521638377,
+        "breach": "I broke Sol's confidence by telling Pia.",
+        "memory": {
+          "intensity": 0.5,
+          "note": "I miss the soft scrape of Sol's knife on wood."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      },
+      "Pia": {
+        "gift": {
+          "liked": true,
+          "meaning": "These berries make fine ink for my maps!",
+          "resonance": 0.31
+        },
+        "replies": [
+          "we discussed spring",
+          "liked berry",
+          "we disagreed about gifts",
+          "Can we talk about what went astray?",
+          "liked berry",
+          "liked berry",
+          "liked berry",
+          "we discussed spring, we chose to draw maps, offered a keepsake, confided in me privately",
+          "What Pia told me stays between us.",
+          "Pia is away. away beyond the river",
+          "I'm glad Pia is back. I missed Pia drawing a bend in the river with berry ink."
+        ],
+        "trajectory": [
+          0.12,
+          0.43,
+          0.19999999999999998,
+          0.29,
+          0.6,
+          0.7984,
+          0.8487967744,
+          0.8597707338072854,
+          0.862523728400858,
+          0.862523728400858,
+          0.8655476844413061
+        ],
+        "shared_trust": 0.4597707338072854,
+        "breach": "I broke Pia's confidence by telling Jun.",
+        "memory": {
+          "intensity": 0.6,
+          "note": "I miss Pia drawing a bend in the river with berry ink."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      },
+      "Jun": {
+        "gift": {
+          "liked": true,
+          "meaning": "A cup worthy of my best tea.",
+          "resonance": 0.3
+        },
+        "replies": [
+          "we discussed spring",
+          "liked cup",
+          "we disagreed about gifts",
+          "I appreciate a plain apology. I'll put the kettle on.",
+          "liked cup",
+          "liked cup",
+          "liked cup",
+          "we discussed spring, we chose to brew tea, offered a keepsake, confided in me privately",
+          "What Jun told me stays between us.",
+          "Jun is away. away beyond the river",
+          "I'm glad Jun is back. I missed Jun warming the cups before pouring tea."
+        ],
+        "trajectory": [
+          0.1,
+          0.4,
+          0.17,
+          0.26,
+          0.56,
+          0.79232,
+          0.84407717888,
+          0.8538019493384078,
+          0.8567942911408227,
+          0.8567942911408227,
+          0.8600755511488002
+        ],
+        "shared_trust": 0.4538019493384078,
+        "breach": "I broke Jun's confidence by telling Ivo.",
+        "memory": {
+          "intensity": 0.6666666666666666,
+          "note": "I miss Jun warming the cups before pouring tea."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      },
+      "Ivo": {
+        "gift": {
+          "liked": true,
+          "meaning": "An apple for the long trail!",
+          "resonance": 0.29
+        },
+        "replies": [
+          "we discussed spring",
+          "liked apple",
+          "we disagreed about gifts",
+          "Walk with me. We can talk on the way.",
+          "liked apple",
+          "liked apple",
+          "liked apple",
+          "we discussed spring, we chose to walk, offered a keepsake, confided in me privately",
+          "What Ivo told me stays between us.",
+          "Ivo is away. away beyond the river",
+          "I'm glad Ivo is back. I missed Ivo racing ahead to see the next hill."
+        ],
+        "trajectory": [
+          0.1,
+          0.39,
+          0.16,
+          0.25,
+          0.54,
+          0.7854559999999999,
+          0.83884978840576,
+          0.8492375446845073,
+          0.8524196491950932,
+          0.8524196491950932,
+          0.855904442786085
+        ],
+        "shared_trust": 0.4492375446845073,
+        "breach": "I broke Ivo's confidence by telling Uma.",
+        "memory": {
+          "intensity": 0.7142857142857143,
+          "note": "I miss Ivo racing ahead to see the next hill."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      },
+      "Uma": {
+        "gift": {
+          "liked": true,
+          "meaning": "I'll weave the colours of this sea shell into a shawl.",
+          "resonance": 0.27
+        },
+        "replies": [
+          "we discussed spring",
+          "liked shell",
+          "we disagreed about gifts",
+          "I hear you. Stay a little.",
+          "liked shell",
+          "liked shell",
+          "liked shell",
+          "we discussed spring, we chose to weave, offered a keepsake, confided in me privately",
+          "What Uma told me stays between us.",
+          "Uma is away. away beyond the river",
+          "I'm glad Uma is back. I missed the rhythm of Uma's shuttle."
+        ],
+        "trajectory": [
+          0.1,
+          0.37,
+          0.13999999999999999,
+          0.22999999999999998,
+          0.5,
+          0.77,
+          0.827132,
+          0.8390853381696,
+          0.8427104321444788,
+          0.8427104321444788,
+          0.8466688334494671
+        ],
+        "shared_trust": 0.43908533816959994,
+        "breach": "I broke Uma's confidence by telling Mira.",
+        "memory": {
+          "intensity": 0.75,
+          "note": "I miss the rhythm of Uma's shuttle."
+        },
+        "conflicts": 1,
+        "repairs": 1,
+        "told": true
+      }
+    },
+    "max_trust": 0.8655476844413061,
+    "distinct_profiles": 6,
+    "distinct_responses": 6,
+    "distinct_trajectories": 6,
+    "leaks": []
+  },
+  "reedwick": {
+    "geography_symmetric": true,
+    "places_count": 8,
+    "residents_count": 5,
+    "prepared": true,
+    "route_learned_steps": 2,
+    "lost_and_recovered": true,
+    "recovery_steps": 2,
+    "leak_hits": 0
+  },
+  "caregiver": {
+    "observe_zero_mutation": true,
+    "observe_fields": [
+      "autobiography",
+      "body",
+      "curiosity_projects",
+      "day",
+      "ended",
+      "hour",
+      "lived_hours",
+      "mood",
+      "recent_memories",
+      "relationships",
+      "season",
+      "soundscape",
+      "stage",
+      "view"
+    ],
+    "voice_offline_fallback_ok": true
+  },
   "leaks": []
 }

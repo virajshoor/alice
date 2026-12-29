@@ -1,6 +1,6 @@
-# Alice Zuberg · 1.0.0
+# Alice Zuberg · 2.0.0
 
-Alice is a local experiment in modeling a fluctlight. She explores a small village and can train a tiny local decoder while sleeping. The templates expose state. They provide no evidence of consciousness or subjective experience.
+Alice is a local offline experiment in modeling a fluctlight. She lives in a village (with Reedwick across the river), senses the world through continuous embodied loops, trains small local NumPy decoders while sleeping, and speaks with Viraj and village residents. Nothing in this codebase establishes consciousness or subjective experience, and no 7B model exists (the 6.98B figure in `slm/model.py` is parameter arithmetic only).
 
 ## Principles
 
@@ -64,69 +64,50 @@ encryption or multiwriter support. Keep a copy before trying a legacy save.
 
 ## Evidence and limits
 
-[30 days](PROOF.md) · [90 days](PROOF90.md) · [measurement notes](RELEASE.md)
+[30 days](PROOF.md) · [90 days](PROOF90.md) · [field & speech](FIELD.md) · [release notes](RELEASE.md)
 
-The longer strict script recorded 24 rude encounters and 24 voluntary repairs.
-Alice reached the adult curriculum on day 49. The ferry trip took days 51–53.
-The simulation uses rules for encounters, perspective taking, journeys, weekly
-writing and reflection. The local neural decoder remains experimental. Raw
-continuations failed the life QA check in all 36 samples. The CLI labels
-grounded answers and constrained reading separately. No evidence here
-establishes consciousness, general reasoning or fluent independent speech.
+The 90-day strict script (2,160 hours) recorded 0 contradictions, 0 meta leaks across 368,104 scanned items, 100% refusal integrity, 24 rude encounters and 24 voluntary repairs, and nightly BPE probe PPL dropping from 18.024 -> 15.335 (30d) and 19.218 -> 15.668 (90d; min 14.472). Alice reached the adult curriculum on day 49 and visited Reedwick on days 51–53. Unassisted raw BPE free-generation life QA remains 0/36; the separate 3-layer 4-head width-64 grounded word decoder (112,128 params) scores 100% with episodic retrieval (4/4 probes on days 7/30/90, 3/4 on day 14) and 20% (name only) without retrieval. No evidence here establishes consciousness, general reasoning or fluent independent speech.
 
 ## Talking with Viraj
 
 Run from the repository root with Python 3.11+ and NumPy already installed.
-The first generated turn fits a local word decoder and may take several seconds.
-The demo uses a fresh life in memory. The other two modes share the existing
-private `alice_state.json`. Use one writer at a time.
+The first generated turn fits the local word decoder on Alice's lived-experience
+corpus and may take a few seconds. The demo runs in memory; CLI and web modes
+persist to `alice_state.json` (plus `.latest`/`.previous` backups). Use one
+writer at a time.
 
 ```sh
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
-python -m alice.talk --demo
-python -m alice.talk
-python -m alice.talk --web
+python3 -m alice.demo
+python3 -m alice.talk --demo
+python3 -m alice.talk --transcript letters.jsonl --voice
+python3 -m alice.talk --web
+python3 -m alice.cli --core slm --strict --state alice_state.json
 ```
 
-Open http://127.0.0.1:8765/ locally for the web mode. Only the loopback
-listener is used. There is no authentication, so keep it on a trusted machine.
-The text CLI accepts `/step` for one village hour and `/quit` to leave.
-Try “Hello Alice, I love you”, “I saw a flower”, then “Do you remember it?”
-The transcript in `mind.dialogue` stores what Alice heard. Unknown vocabulary
-becomes an indistinct utterance. The vocabulary filter and leak scanner have
-limited coverage and cannot prove semantic safety. No microphone or OS speech
-integration is included.
+Open http://127.0.0.1:8765/ locally for the web mode (loopback only, no auth).
+Both the CLI and web UI include a read-only caregiver `/observe` view (current
+ASCII render, soundscape, mood, stage, recent memories, relationship map) that
+never mutates Alice's state or leaks into her world, plus `/ask` so Alice can
+initiate a question. Optional OS voice output (`--voice`) uses local system
+tools (`say`, `espeak-ng`, `espeak`, `spd-say`) via `shell=False` and degrades
+cleanly to text when unavailable. Destructive actions (`/reset`, `/rollback`,
+`/edit-memory`) require `--admin`, print an explicit warning, and reject meta
+leaks before writing.
 
-The experimental channel uses a separate two-layer, width-48 word decoder.
-It fits 14 shuffled passes over a small grammar plus name practice and replay
-of familiar concepts from recent experiences and dialogue on first use.
-Weights are rebuilt per session. The original nightly decoder stays separate.
-Intent rules retrieve a concept. Early stages constrain generation to familiar
-phrasings. Later stages try greedy decoding first and retry outside the grammar.
-Origin, conduct feedback, misunderstandings and refusals have explicit rules.
-The channel checks commands and persistent closure before invoking speech.
-Questions during exploration come from the existing curiosity rules.
+## Embodied senses, mind and world
 
-[Field results](FIELD.md) include the first conversation and village probes.
-The optional `Life.step(multisensory=True)` records an observation before the
-hour changes. The original movement policy still uses its tile observations.
-`scene.view` casts fixed-step rays against upright strips. Height and indoor
-status belong to the route graph. There are no stacked rooms or full mesh
-geometry. Recognition uses supervised colour signatures, including a resident's
-clothing. It does not infer human facial features. Capture enrolls visible
-labels. Standalone recognition can use a frozen gallery. Relocalization needs a
-unique matching visited view. The ford is opt-in via `world.ford = True`.
-Stereo hearing estimates lateral position and range from synthetic tones and
-cannot distinguish front from back. Ambient sound is synthesized internally.
+- **Unified live loop (`alice.loop.EmbodimentLoop`)**: vision, hearing, touch, interoception, affect, planning and chunked speech run concurrently with realistic latencies so touch mid-sentence registers inline, sounds redirect gaze and interrupt naturally, and body state modulates speech in real time. Bound episodes support cross-modal recall (`picture_from_sound`, `name_from_sight`, `recall_from_touch`).
+- **Learned live vision (`alice.slm.vision`) & hearing (`alice.slm.acoustic`, `alice.hearing`)**: `VisionStream` (glance/normal/squint effort modes, motion detection, tracking, learned prototypes, day/night/rain degradation, occlusion-as-unknown) and `HearingStream` (learned voice ID, stereo localisation, speech vs noise, startle/habituation, quiet-place preference).
+- **Mind & world (`reasoning.py`, `self_model.py`, `journal.py`, `slm/consolidation.py`, `world.py`, `social.py`, `journey.py`)**: second-order theory of mind and deception detection (20/20), multi-day planning with contingencies, verified grounded autobiography, sleep replay consolidation, boredom-driven curiosity projects, living village routines/festivals/wear, six distinct non-saturating relationships, and an 8-place Reedwick geography with route learning and lost-and-recover navigation.
 
-Reproduce the original free generation audit and the companion evidence with
-the environment above. The companion runs revisit the same deterministic
-schedule. Sensory demonstrations are separate from those long runs.
+Reproduce the full test suite (152 tests), 30/90-day proofs, and companion evidence:
 
 ```sh
-python -m unittest discover tests
-python -m alice.proof
-python -m alice.dialogue_proof
-python -m alice.field_report
-sha256sum -c SHA256SUMS
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
+python3 -m unittest discover tests
+python3 -m alice.proof
+python3 -m alice.dialogue_proof
+python3 -m alice.field_report
+shasum -a 256 -c SHA256SUMS
 ```

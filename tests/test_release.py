@@ -10,7 +10,7 @@ from src.alice.language import AliceLanguageCore
 
 class Release(unittest.TestCase):
     def test_release_smoke(self):
-        self.assertEqual(__version__, "1.0.0")
+        self.assertEqual(__version__, "2.0.0")
         with TemporaryDirectory() as d:
             path = d+"/save.json"
             out = io.StringIO()
