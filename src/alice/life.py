@@ -11,6 +11,8 @@ from .journal import reflect_week, weigh
 from .reasoning import effects, explain_action, plan, listen, witness
 from .manners import choose, exchange
 from .persistence import restore, checkpoint, resume
+from .cognition import WorldPredictor, SocialPredictor, EpistemicCuriosity
+from .village_life import VillageChronicle
 
 
 @dataclass
@@ -23,6 +25,8 @@ class Life:
     projects: list = field(default_factory=list)
     lived_hours: int = 0
     journey: Journey = field(default_factory=Journey)
+    cognition_state: dict = field(default_factory=dict)
+    chronicle_state: dict = field(default_factory=dict)
 
     def __post_init__(self):
         m = self.mind
@@ -31,6 +35,35 @@ class Life:
                 m.clock = max(m.affect.updated, m.drives.updated)
             else:
                 m.clock = m.affect.updated = m.drives.updated = self.world.hour*3600
+        if not self.cognition_state:
+            self.cognition_state = dict(
+                world=WorldPredictor().to_dict(),
+                social=SocialPredictor().to_dict(),
+            )
+        if not self.chronicle_state:
+            self.chronicle_state = VillageChronicle(seed=0).to_dict()
+
+    def world_predictor(self):
+        return WorldPredictor.from_dict(self.cognition_state.get("world", {}))
+
+    def social_predictor(self):
+        return SocialPredictor.from_dict(self.cognition_state.get("social", {}))
+
+    def chronicle(self):
+        data = self.chronicle_state
+        return VillageChronicle.from_dict(data) if data else VillageChronicle(seed=0)
+
+    def place_artefact(self, name, place, note):
+        ledger = self.chronicle()
+        day = max(1, self.lived_hours // 24 + 1)
+        ledger.place_artefact(name, place, note, day)
+        self.chronicle_state = ledger.to_dict()
+        return ledger.inspect_place(place, day)
+
+    def curiosity_goal(self, candidates):
+        return EpistemicCuriosity().choose_goal(
+            self.world_predictor(), self.social_predictor(), candidates
+        )
 
     def look(self):
         if self.journey.itinerary:
@@ -109,6 +142,12 @@ class Life:
         predicted = explain_action(action, ok)
         m.causes.append(dict(time=m.clock, action=action, effect=actual,
                              explanation=predicted, line=f"I {predicted} because I tried to {action}."))
+        # Online learned world & social predictors (Pillar 3).
+        wp = self.world_predictor()
+        weather = self.world.conditions[1]
+        energy_delta = b.energy - view["body"]["energy"]
+        wp.observe(action, tile["place"], actual, energy_delta, weather=weather, energy=view["body"]["energy"])
+        self.cognition_state["world"] = wp.to_dict()
         if ok:
             self.progress(action, here, person)
         if multisensory:
@@ -129,6 +168,10 @@ class Life:
                 value = -.55 if conflict else .25
                 m.experience(person+" said "+b.feedback, value, [person])
                 m.rate("person", person, value)
+                sp = self.social_predictor()
+                mood_val = self.world.residents.get(person, {}).get("mood", 0.0)
+                sp.observe(person, action, "conflict" if conflict else "warm", value, mood=mood_val)
+                self.cognition_state["social"] = sp.to_dict()
                 if action == "give":
                     gift = item.split("#")[0]
                     m.rate("object", gift, .45 if b.feedback.startswith("liked") else .1)
@@ -203,7 +246,12 @@ class Life:
                      ("I would still have the item." if event["effect"] == "spent item"
                       else "I would have stayed in place and kept my bag unchanged.")))
         line = self.mind.sleep()
-        reflect_week(self.mind, self.lived_hours//24)
+        day = self.lived_hours // 24
+        reflect_week(self.mind, day)
+        if day > 0:
+            ledger = self.chronicle()
+            ledger.advance_day(day, self.world.season, self.world.conditions[1])
+            self.chronicle_state = ledger.to_dict()
         if train:
             try:
                 from .slm.growth import learn
@@ -224,7 +272,8 @@ class Life:
         data["mind"].setdefault("stage", data["learning"].get("stage", 0))
         return cls(World(**data["world"]), Body(**data["body"]),
                    restore(data["mind"]), data["learning"], data.get("projects", []), data.get("lived_hours", 0),
-                   Journey(**data.get("journey", {})))
+                   Journey(**data.get("journey", {})),
+                   data.get("cognition_state", {}), data.get("chronicle_state", {}))
 
 
 def decide(view, mind, goal, projects, stage, intent=None, ferry=False):
