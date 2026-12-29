@@ -157,6 +157,20 @@ def capture(life, line="", speaker=None):
     if audio.get("startle"):
         mind.affect.appraise(0, .7)
     mind.encounters.append(event)
+    # Also bind sight, sound, touch, body and words into multimodal memory.
+    from .touch import TouchSense
+    from .loop import MultimodalMemory
+    t_ev = TouchSense().feel_place(world, p, time_ms=int((mind.clock or 0) * 1000))
+    MultimodalMemory(mind.bindings).bind(
+        time_ms=t_ev.time_ms,
+        place=event["place"],
+        sight=visible,
+        sound=audio,
+        touch=t_ev,
+        body=body.interoception() if hasattr(body, "interoception") else {},
+        affect={"label": mind.affect.label()},
+        words=event["words"],
+    )
     return event
 
 
