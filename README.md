@@ -73,3 +73,60 @@ writing and reflection. The local neural decoder remains experimental. Raw
 continuations failed the life QA check in all 36 samples. The CLI labels
 grounded answers and constrained reading separately. No evidence here
 establishes consciousness, general reasoning or fluent independent speech.
+
+## Talking with Viraj
+
+Run from the repository root with Python 3.11+ and NumPy already installed.
+The first generated turn fits a local word decoder and may take several seconds.
+The demo uses a fresh life in memory. The other two modes share the existing
+private `alice_state.json`. Use one writer at a time.
+
+```sh
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
+python -m alice.talk --demo
+python -m alice.talk
+python -m alice.talk --web
+```
+
+Open http://127.0.0.1:8765/ locally for the web mode. Only the loopback
+listener is used. There is no authentication, so keep it on a trusted machine.
+The text CLI accepts `/step` for one village hour and `/quit` to leave.
+Try “Hello Alice, I love you”, “I saw a flower”, then “Do you remember it?”
+The transcript in `mind.dialogue` stores what Alice heard. Unknown vocabulary
+becomes an indistinct utterance. The vocabulary filter and leak scanner have
+limited coverage and cannot prove semantic safety. No microphone or OS speech
+integration is included.
+
+The experimental channel uses a separate two-layer, width-48 word decoder.
+It fits 14 shuffled passes over a small grammar plus name practice and replay
+of familiar concepts from recent experiences and dialogue on first use.
+Weights are rebuilt per session. The original nightly decoder stays separate.
+Intent rules retrieve a concept. Early stages constrain generation to familiar
+phrasings. Later stages try greedy decoding first and retry outside the grammar.
+Origin, conduct feedback, misunderstandings and refusals have explicit rules.
+The channel checks commands and persistent closure before invoking speech.
+Questions during exploration come from the existing curiosity rules.
+
+[Field results](FIELD.md) include the first conversation and village probes.
+The optional `Life.step(multisensory=True)` records an observation before the
+hour changes. The original movement policy still uses its tile observations.
+`scene.view` casts fixed-step rays against upright strips. Height and indoor
+status belong to the route graph. There are no stacked rooms or full mesh
+geometry. Recognition uses supervised colour signatures, including a resident's
+clothing. It does not infer human facial features. Capture enrolls visible
+labels. Standalone recognition can use a frozen gallery. Relocalization needs a
+unique matching visited view. The ford is opt-in via `world.ford = True`.
+Stereo hearing estimates lateral position and range from synthetic tones and
+cannot distinguish front from back. Ambient sound is synthesized internally.
+
+Reproduce the original free generation audit and the companion evidence with
+the environment above. The companion runs revisit the same deterministic
+schedule. Sensory demonstrations are separate from those long runs.
+
+```sh
+python -m unittest discover tests
+python -m alice.proof
+python -m alice.dialogue_proof
+python -m alice.field_report
+sha256sum -c SHA256SUMS
+```

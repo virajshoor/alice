@@ -43,6 +43,7 @@ class World:
 
     expiry: dict = field(default_factory=dict)
     unlocked: bool = False
+    ford: bool = False
     work: dict = field(default_factory=dict)
 
     def tick(self):
@@ -104,6 +105,8 @@ class World:
         if pos == (11, 11):
             return "moonwell"
         if x == 6:
+            if self.ford and y == 7:
+                return "ford"
             return "bridge" if y == 5 else "river"
         if x == 3 and y < 10:
             if y in (2, 7):
