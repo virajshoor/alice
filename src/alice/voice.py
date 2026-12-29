@@ -17,7 +17,7 @@ def detect_voice_tools(which_fn=None):
                 return path
         return None
 
-    tts = first(("say", "espeak-ng", "espeak", "spd-say"))
+    tts = first(("piper", "say", "espeak-ng", "espeak", "spd-say"))
     stt = first(("whisper-cli", "vosk-transcriber", "rec", "arecord"))
     return dict(tts=tts, stt=stt, tts_available=bool(tts), stt_available=bool(stt))
 
@@ -48,6 +48,28 @@ class VoiceIO:
             # Optional discovery and playback must never interrupt text conversation.
             pass
         return dict(text=text, spoken=spoken, tool=tool, fallback=not spoken)
+
+    def listen_audio(self, audio_path=None, prompt="Viraj> ", input_fn=input, dry_run=False):
+        tool = None
+        try:
+            tool = self.status()["stt"]
+            if self.enabled and audio_path and not dry_run and tool:
+                # Recorders accept output filenames and could overwrite the input.
+                name = Path(tool).name
+                if name not in ("rec", "arecord"):
+                    flag = "-i" if name == "vosk-transcriber" else "-f"
+                    result = self.runner(
+                        [tool, flag, str(audio_path)], shell=False, check=False,
+                        capture_output=True, text=True, timeout=self.timeout,
+                    )
+                    if result.returncode == 0 and result.stdout.strip():
+                        return dict(text=result.stdout.strip(), source="stt",
+                                    tool=tool, fallback=False)
+        except Exception:
+            # Discovery, transcription and decoding are all optional.
+            pass
+        return dict(text=self.listen(prompt, input_fn=input_fn), source="text",
+                    tool=tool, fallback=True)
 
     def listen(self, prompt="Viraj> ", input_fn=input):
         try:
