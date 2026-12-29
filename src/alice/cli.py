@@ -8,6 +8,8 @@ from .life import Life
 from .senses import render
 import json
 from .reflection import reflect
+from .observe import snapshot as observe_snapshot, format_observation, admin_rollback, admin_memory_edit
+from .voice import VoiceIO
 
 
 def main() -> None:
@@ -18,10 +20,13 @@ def main() -> None:
     parser.add_argument("--strict", action=argparse.BooleanOptionalAction, default=None,
                         help="give immediate caregiver guidance after social encounters")
     parser.add_argument("--core", choices=["mock", "slm"], default="mock")
+    parser.add_argument("--voice", action="store_true", help="speak replies via local OS TTS when available")
     parser.add_argument("--admin", action="store_true")
     args = parser.parse_args()
     if args.admin:
-        print("Warning: /reset reopens a closed conversation. It preserves memories and pressure.")
+        print("Warning: admin mode enables /reset, /rollback, and /edit-memory. "
+              "Use carefully; Alice's continuous life should not visibly restart.")
+    voice = VoiceIO(enabled=args.voice) if args.voice else None
     path = args.state
     try:
         life = Life.load(path)
@@ -47,8 +52,10 @@ def main() -> None:
             output.append(parts)
 
         if message == "/help":
-            show("/step /sleep /look /body /map /snapshot /state /dream /journal "
+            show("/step /sleep /look /observe /body /map /snapshot /state /dream /journal "
                   "/why NAME CONTEXT /read TEXT /correct TEXT /suggest GOAL /quit")
+        elif message == "/observe":
+            show(format_observation(observe_snapshot(life)))
         elif message == "/look":
             view = life.look()
             show(render(view) if "seen" in view else view)
@@ -89,9 +96,31 @@ def main() -> None:
             show("Yes" if life.mind.choose(message[9:]) else "No")
         elif args.admin and message == "/reset":
             session.reset()
+        elif args.admin and message == "/rollback":
+            try:
+                res = admin_rollback(path, admin=True)
+                life = Life.load(path)
+                session = Conversation(life.mind, session.core)
+                show(res["warning"])
+            except Exception as exc:
+                show(f"Rollback failed: {exc}")
+        elif args.admin and message.startswith("/edit-memory "):
+            parts = message.split(" ", 2)
+            if len(parts) == 3:
+                try:
+                    res = admin_memory_edit(life, int(parts[1]), parts[2], admin=True)
+                    show(res["warning"])
+                except Exception as exc:
+                    show(f"Memory edit rejected: {exc}")
+            else:
+                show("/edit-memory INDEX TEXT")
         else:
-            show(session.turn(message, "Viraj"))
-        life.save(path)
+            reply = session.turn(message, "Viraj")
+            show(reply)
+            if voice is not None and isinstance(reply, str):
+                voice.speak(reply)
+        if message != "/observe":
+            life.save(path)
         for parts in output:
             print(*parts)
 

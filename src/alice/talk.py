@@ -10,6 +10,8 @@ from .scene import capture
 from .slm.dialogue import Speech, FACTS
 from .village import heard
 from .world import NAMES
+from .observe import snapshot as observe_snapshot, format_observation
+from .voice import VoiceIO, append_transcript
 
 SAFE = words("""hello hi good morning afternoon evening night Alice I am Viraj Naise
 how are you feeling feel today what is your name where were born why here who made
@@ -54,9 +56,15 @@ def _extract_topic(line):
 
 
 class Channel:
-    def __init__(self, life):
+    def __init__(self, life, transcript_path=None, voice=None):
         self.life = life
         self.core = None
+        self.transcript_path = transcript_path
+        self.voice = voice
+
+    def observe(self):
+        """Read-only caregiver snapshot that never mutates Alice."""
+        return observe_snapshot(self.life)
 
     def _record_manners(self, mind, speaker, act, line="", reply=""):
         entry = mind.courtesy.setdefault(speaker, {}).setdefault(
@@ -194,39 +202,87 @@ class Channel:
         if topic:
             row["topic"] = topic
         m.dialogue.append(row)
+        if self.transcript_path is not None:
+            append_transcript(self.transcript_path, {
+                "hour": self.life.world.hour,
+                "speaker": speaker,
+                "line": clean,
+                "reply": reply,
+                "mood": m.affect.label(),
+                "stage": self.life.learning.get("stage", m.stage),
+                "topic": topic,
+            })
+        if self.voice is not None and isinstance(reply, str):
+            self.voice.speak(reply)
         return reply
 
 
 PAGE = b"""<!doctype html><meta charset=utf-8><title>Village letters</title>
-<style>body{max-width:38em;margin:10vh auto;background:#faf5e7;color:#253c35;
-font:20px Georgia;padding:1em}input,button{padding:.6em;font:inherit}input{width:65%}
-p{white-space:pre-wrap}</style><h1>Letters to Alice</h1><p id=log></p>
-<form><label>Viraj <input maxlength=300 required></label><button>Send</button></form>
-<script>const field=document.querySelector('input'), log=document.querySelector('#log');
+<style>body{max-width:64em;margin:4vh auto;background:#faf5e7;color:#253c35;
+font:18px Georgia;padding:1em;display:grid;grid-template-columns:1.2fr 1fr;gap:1.5em}
+@media(max-width:800px){body{grid-template-columns:1fr}}
+input,button{padding:.55em;font:inherit}input{width:68%}
+p,pre{white-space:pre-wrap}pre{background:#f2ead7;padding:.8em;border-radius:6px;font:13px monospace;overflow:auto}
+.panel{border-left:1px solid #d5cab0;padding-left:1.2em}
+.meta{font-size:14px;color:#556b62}</style>
+<section><h1>Letters to Alice</h1><p id=log></p>
+<form><label>Viraj <input maxlength=300 required></label><button>Send</button>
+<button type=button id=ask>Let Alice ask</button></form></section>
+<aside class=panel><h2>Caregiver view <span class=meta>(read-only)</span></h2>
+<button type=button id=refresh>Refresh view</button>
+<p class=meta id=status></p><pre id=view></pre><p class=meta id=rels></p></aside>
+<script>const field=document.querySelector('input'), log=document.querySelector('#log'),
+view=document.querySelector('#view'), status=document.querySelector('#status'), rels=document.querySelector('#rels');
+async function refresh(){try{let r=await fetch('/observe');if(!r.ok)return;let d=await r.json();
+status.textContent=d.stage.name+' | '+d.season+' | '+d.mood.label+' | '+d.view.location+' | '+d.soundscape.weather;
+view.textContent=d.view.ascii;
+rels.textContent=Object.entries(d.relationships).map(([k,v])=>k+': '+v.tier+' ('+v.trust.toFixed(2)+')').join(' | ');}catch{}}
+document.querySelector('#refresh').onclick=refresh;
+document.querySelector('#ask').onclick=async()=>{try{let r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:'""'});
+if(r.ok){let q=await r.text();if(q)log.textContent+='Alice: '+q+'\\n\\n';refresh();}}catch{}};
 document.querySelector('form').onsubmit=async e=>{e.preventDefault();
 if(field.disabled)return;field.disabled=true;
 try{let r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify(field.value)});if(!r.ok)throw Error();
-log.textContent+='Viraj: '+field.value+'\\nAlice: '+await r.text()+'\\n\\n'; field.value=''}
+log.textContent+='Viraj: '+field.value+'\\nAlice: '+await r.text()+'\\n\\n'; field.value='';refresh();}
 catch{log.textContent+='Delivery uncertain. Check the saved letters.\\n'}
-finally{field.disabled=false;field.focus()}}</script>"""
+finally{field.disabled=false;field.focus()}};refresh();</script>"""
 
 
-def serve(send):
+def serve(send, observe_fn=None, ask_fn=None):
     class Letters(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path != "/" or self.headers.get("Host") != "127.0.0.1:8765":
+            if self.headers.get("Host") != "127.0.0.1:8765":
                 return self.send_error(404)
-            self.send_response(200)
-            self.send_header("Content-Type","text/html; charset=utf-8")
-            self.send_header("X-Frame-Options","DENY")
-            self.end_headers()
-            self.wfile.write(PAGE)
+            if self.path == "/":
+                self.send_response(200)
+                self.send_header("Content-Type","text/html; charset=utf-8")
+                self.send_header("X-Frame-Options","DENY")
+                self.end_headers()
+                self.wfile.write(PAGE)
+                return
+            if self.path == "/observe" and observe_fn is not None:
+                self.send_response(200)
+                self.send_header("Content-Type","application/json; charset=utf-8")
+                self.send_header("X-Frame-Options","DENY")
+                self.end_headers()
+                self.wfile.write(json.dumps(observe_fn()).encode())
+                return
+            return self.send_error(404)
 
         def do_POST(self):
-            if (self.path != "/turn" or self.headers.get("Host") != "127.0.0.1:8765"
+            if (self.headers.get("Host") != "127.0.0.1:8765"
                 or self.headers.get("Origin") != "http://127.0.0.1:8765"
                 or self.headers.get("Content-Type") != "application/json"):
+                return self.send_error(403)
+            if self.path == "/ask" and ask_fn is not None:
+                reply = ask_fn()
+                self.send_response(200)
+                self.send_header("Content-Type","text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(reply.encode())
+                return
+            if self.path != "/turn":
                 return self.send_error(403)
             try:
                 size = int(self.headers.get("Content-Length","0"))
@@ -253,26 +309,37 @@ DEMO = ("Hello Alice, I love you.", "How do you feel?", "I saw a flower.",
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--state", default="alice_state.json")
+    parser.add_argument("--transcript", default=None, help="optional JSONL transcript path")
+    parser.add_argument("--voice", action="store_true", help="speak replies via local OS TTS when available")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--web",action="store_true")
     mode.add_argument("--demo",action="store_true")
     args = parser.parse_args()
+    voice = VoiceIO(enabled=args.voice) if args.voice else None
     if args.demo:
-        channel = Channel(Life())
+        channel = Channel(Life(), transcript_path=args.transcript, voice=voice)
         for line in DEMO:
             print("Viraj:",line,"\nAlice:",channel.turn(line))
+        q = channel.ask_unprompted("Viraj")
+        if q:
+            print("Alice (asks):", q)
         return
     try:
         life = Life.load(args.state)
     except FileNotFoundError:
         life = Life()
-    channel = Channel(life)
+    channel = Channel(life, transcript_path=args.transcript, voice=voice)
     def send(line):
         reply = channel.turn(line)
         life.save(args.state)
         return reply
+    def ask():
+        q = channel.ask_unprompted("Viraj")
+        life.save(args.state)
+        return q
     if args.web:
-        return serve(send)
+        return serve(send, observe_fn=channel.observe, ask_fn=ask)
+    print("Alice caregiver channel • /observe /ask /step /help /quit")
     while True:
         try:
             line = input("Viraj> ")
@@ -280,7 +347,13 @@ def main():
             return
         if line == "/quit":
             return
-        if line == "/step":
+        if line == "/help":
+            print("/observe (read-only view) /ask (Alice initiates) /step /quit")
+        elif line == "/observe":
+            print(format_observation(channel.observe()))
+        elif line == "/ask":
+            print("Alice>", ask())
+        elif line == "/step":
             print(channel.step())
             life.save(args.state)
         else:
