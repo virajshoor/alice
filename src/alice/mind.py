@@ -17,6 +17,10 @@ class Mind:
     self_model: SelfModel = field(default_factory=SelfModel)
     stage: int = 0
     ended: bool = False
+    encounters: list = field(default_factory=list)
+    gallery: dict = field(default_factory=dict)
+    chart: dict = field(default_factory=dict)
+    dialogue: list = field(default_factory=list)
     away: str = ""
     journal: list = field(default_factory=list)
     questions: list = field(default_factory=list)
