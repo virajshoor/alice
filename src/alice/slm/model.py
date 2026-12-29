@@ -119,12 +119,16 @@ class Model:
         np.add.at(grad["embed"], ids, dx)
         return float(loss), grad
 
-    def generate(self, ids, count=16, seed=0):
+    def generate(self, ids, count=16, seed=0, temperature=1.0):
         rng = np.random.default_rng(seed)
         result = []
         for _ in range(count):
             logits = self.forward((ids+result)[-self.config.context:])[0][-1]
-            result.append(int(rng.choice(len(logits), p=softmax(logits))))
+            if temperature <= 0:
+                result.append(int(np.argmax(logits)))
+            else:
+                scaled = logits / temperature if temperature != 1.0 else logits
+                result.append(int(rng.choice(len(logits), p=softmax(scaled))))
         return result
 
     def snapshot(self):

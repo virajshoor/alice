@@ -46,6 +46,7 @@ class Mind:
     boredom: float = 0.
     discoveries: list = field(default_factory=list)
     dream: str = ""
+    topics: dict = field(default_factory=dict)
 
     def revise(self, claim, value):
         if claim in self.observations and self.observations[claim] != value:

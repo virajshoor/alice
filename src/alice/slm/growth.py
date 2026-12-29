@@ -107,7 +107,9 @@ def score(model, rows):
     return sum(model.loss(r) for r in rows)/len(rows)
 
 
-def rehearse(model, fresh, old, tolerance=.025, replay=True, lr=.0007):
+def rehearse(model, fresh, old, tolerance=.025, replay=True, lr=.0007,
+             *, max_steps=None, schedule="constant", clip=1.0, batch_size=1,
+             weight_decay=0.0):
     before = score(model, old)
     checkpoint = model.snapshot()
     mixed = []
@@ -115,7 +117,12 @@ def rehearse(model, fresh, old, tolerance=.025, replay=True, lr=.0007):
         mixed.append(row)
         if replay:
             mixed.append(old[i%len(old)])
-    train(model, mixed, len(mixed), lr=lr)
+    b = max(1, int(batch_size))
+    total_updates = max(1, len(mixed) // b) if b > 1 else len(mixed)
+    steps = total_updates if max_steps is None else min(total_updates, max_steps)
+    warmup = max(1, steps // 8) if schedule == "cosine" and steps >= 8 else 0
+    train(model, mixed, steps, lr=lr, clip=clip, schedule=schedule, warmup=warmup,
+          batch_size=b, weight_decay=weight_decay)
     delta = score(model, old)-before
     if not math.isfinite(delta) or delta > tolerance:
         return Model.restore(checkpoint), delta, True
@@ -145,18 +152,45 @@ def accepts(best, before, candidate, recent_gain):
 
 
 def learn(mind, state, day=0):
+    from .corpus import balance_by_stage, build_corpus, corpus_stats
+
     stage = state.get("stage", 0)
     start = state.get("cursor", 0)
     if start == len(mind.memory.episodes):
         return
     if not state:
-        tok = BPE.fit([s for _,s in curriculum(mind, stage, start)] or ["Alice"], count=8)
-        model = Model(Config(vocab=len(tok.table)))
+        seed_rows = curriculum(mind, stage, start)
+        tok = BPE.fit([s for _,s in seed_rows] or ["Alice"], count=12)
+        model = Model(Config(vocab=len(tok.table), width=48, hidden=96, depth=2, heads=4))
         state.update(pairs=tok.pairs, replay=[], stage=0, history=[], milestones=[])
     else:
         tok = BPE(state["pairs"])
         model = Model.restore(state["model"])
     examples = curriculum(mind, stage, start)
+    lived = build_corpus(mind, stage, start, include_history=(stage >= 1))
+    extra = balance_by_stage(lived, limit=80 if stage >= 1 else 16)
+    seen_lines = {line.casefold() for _, line in examples}
+    for row in extra:
+        if row[1].casefold() not in seen_lines:
+            seen_lines.add(row[1].casefold())
+            examples.append(row)
+    self_qa = []
+    if stage >= 1:
+        # Grounded lived context-QA lines derived strictly from her actual state.
+        tone = mind.affect.label()
+        place = mind.landmarks[mind.route[-1]]["place"] if mind.route else "village"
+        need = mind.drives.strongest()
+        for tag, line in (
+            ("self/qa/name", f"I feel {tone}. What is your name? I am Alice."),
+            ("self/qa/feel", f"I feel {tone}. How do you feel? I feel {tone}."),
+            ("self/qa/place", f"I feel {tone}. Where are you? I am at the {place}."),
+            ("self/qa/need", f"I feel {tone}. What do you need most? I need {need}."),
+        ):
+            self_qa.append([tag, line])
+            if line.casefold() not in seen_lines:
+                seen_lines.add(line.casefold())
+                examples.append([tag, line])
+    examples = safe(examples)
     if not examples:
         state["model"] = model.snapshot()
         return
@@ -172,27 +206,37 @@ def learn(mind, state, day=0):
     best = min(state.get("probe_best", math.inf), before)
     window = len(state["history"])
     margin = max(0., best + .08 - before)
-    rate = .0007 / (1 + (window/6)**2) * max(.01, min(1., margin/.05))
+    rate = .0032 / (1 + window / 45.) * max(.005, min(1., margin/.035))
     known = {text for _, text in old}
     distinct = {text: row for row in examples for text in [row[1]]}
     novel = [row for text, row in distinct.items() if text not in known]
-    batch = encode(examples + novel)
+    # Rotate through the full balanced corpus across nights; when close to the
+    # forgetting margin, favour broad village prose alongside recent episodes.
+    prose = [r for r in examples if r[0].startswith(("original/", "narrative", "dream", "journal"))]
+    pool_rows = balance_by_stage((prose + examples) if (margin < .035 and prose) else (examples + novel))
+    stride = (window * 23) % max(1, len(pool_rows))
+    rotated = pool_rows[stride:] + pool_rows[:stride]
+    train_rows = (safe(self_qa) * 3 + rotated)[:128]
+    batch = encode(train_rows)
     if tok.pairs != fixed.pairs:
         # Keep reading the original alphabet as well as the new merges.
         batch.extend(fixed.encode(text+"\n")[:model.config.context+1]
-                     for _, text in examples[::2])
+                     for _, text in train_rows[::2])
     recent = encode([r for r in examples if r[0].startswith("episode/")
                      and not r[0].endswith("/feeling")][-16:] or examples)
     initial = score(model, recent)
-    for attempt in range(3):
-        model, delta, rollback = rehearse(Model.restore(prior), batch, encode(old), lr=rate)
+    for attempt in range(4):
+        model, delta, rollback = rehearse(
+            Model.restore(prior), batch, encode(old), tolerance=.04, lr=rate,
+            max_steps=44 if attempt == 0 else (20 if attempt == 1 else 10),
+            schedule="cosine", clip=1.0, batch_size=4, weight_decay=.025)
         candidate = score(model, ids)
         final = score(model, recent)
         if not rollback and accepts(best, before, candidate, initial-final):
             break
         rollback = True
-        if attempt < 2:
-            rate /= 8
+        if attempt < 3:
+            rate /= 6
     if rollback:
         model = Model.restore(prior)
         final = initial
@@ -203,7 +247,9 @@ def learn(mind, state, day=0):
     probes = [model.loss(row) for row in ids]
     retained = sum(probes)/len(ids)
     state["probe_best"] = min(best, retained)
-    vocabulary = set(state.get("vocabulary", []))
+    prior_vocab = set(state.get("vocabulary", []))
+    stats = corpus_stats(examples, prior_vocab)
+    vocabulary = set(prior_vocab)
     if not rollback:
         for _, line in examples:
             vocabulary.update(words(line))
@@ -237,6 +283,9 @@ def learn(mind, state, day=0):
                                  vocab=len(vocabulary), mention=recall, consistency=consistency,
                                  recent_before=initial, recent_after=final,
                                  novel=len(novel), attempts=attempt+1,
+                                 corpus_lines=stats["total_lines"],
+                                 corpus_unique=stats["unique_lines"],
+                                 corpus_new_vocab=stats["new_vocab_count"],
                                  candidate_loss=candidate if math.isfinite(candidate) else None,
                                  forgetting=retained-state["probe_best"],
                                  replay_delta=delta, rollback=rollback,
