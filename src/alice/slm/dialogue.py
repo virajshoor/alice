@@ -62,8 +62,8 @@ class Speech:
     def encode(self, row):
         return [self.lex.index(w) for w in row]
 
-    def decode(self, kind, value, stage, raw=False):
-        prefix = self.encode([kind, ":"] if kind == "name" else [kind, value, ":"])
+    def decode(self, kind, value, stage, raw=False, blind=False):
+        prefix = self.encode([kind, ":"] if blind or kind == "name" else [kind, value, ":"])
         candidates = [r[3:] for r in examples(kind,value)]
         out = []
         for _ in range(9):

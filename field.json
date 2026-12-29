@@ -1,0 +1,206 @@
+{
+  "angles": [
+    -18,
+    0,
+    18
+  ],
+  "behind_wall": [
+    "wall"
+  ],
+  "day": [
+    "Jun",
+    "Uma",
+    "apple",
+    "market",
+    "wall"
+  ],
+  "night": [],
+  "detour": [
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      7,
+      5
+    ]
+  ],
+  "shortcut": [
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      7,
+      5
+    ]
+  ],
+  "voices": [
+    {
+      "voice": "Mira",
+      "distance": 5.0,
+      "lateral": -0.6,
+      "startle": false
+    },
+    {
+      "voice": "Sol",
+      "distance": 5.0,
+      "lateral": -0.6,
+      "startle": false
+    }
+  ],
+  "bound": {
+    "position": [
+      0,
+      0
+    ],
+    "sight": [
+      "Mira",
+      "door",
+      "flower",
+      "garden",
+      "library",
+      "wall"
+    ],
+    "place": "room",
+    "audio": {
+      "voice": "Mira",
+      "distance": 1.9,
+      "lateral": 0.0,
+      "startle": false
+    },
+    "words": "Good morning",
+    "hour": 7
+  },
+  "cues": [
+    "garden",
+    "room",
+    "morning",
+    "Mira"
+  ],
+  "recovered": [
+    0,
+    0
+  ],
+  "transcript": [
+    {
+      "speaker": "Viraj",
+      "line": "Hello Alice, I love you.",
+      "reply": "How are you, Viraj?",
+      "hour": 7,
+      "fact": [
+        "ask",
+        "Viraj"
+      ]
+    },
+    {
+      "speaker": "Viraj",
+      "line": "How do you feel?",
+      "reply": "I feel joyful.",
+      "hour": 7,
+      "fact": [
+        "feel",
+        "joyful"
+      ]
+    },
+    {
+      "speaker": "Viraj",
+      "line": "I saw a flower.",
+      "reply": "How are you, Viraj?",
+      "hour": 7,
+      "fact": [
+        "ask",
+        "Viraj"
+      ]
+    },
+    {
+      "speaker": "Viraj",
+      "line": "Do you remember the flower?",
+      "reply": "I was thinking about the flower.",
+      "hour": 7,
+      "fact": [
+        "remember",
+        "flower"
+      ]
+    },
+    {
+      "speaker": "Viraj",
+      "line": "Where were you born?",
+      "reply": "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+      "hour": 7
+    },
+    {
+      "speaker": "Viraj",
+      "line": "Good night.",
+      "reply": "Sleep well, Viraj.",
+      "hour": 7,
+      "fact": [
+        "night",
+        "Viraj"
+      ]
+    },
+    {
+      "speaker": "Mira",
+      "line": "Hello Alice.",
+      "reply": "How are you, Mira?",
+      "hour": 7,
+      "fact": [
+        "ask",
+        "Mira"
+      ]
+    },
+    {
+      "speaker": "Mira",
+      "line": "I found a book.",
+      "reply": "I feel joyful.",
+      "hour": 7,
+      "fact": [
+        "feel",
+        "joyful"
+      ]
+    },
+    {
+      "speaker": "Mira",
+      "line": "Do you remember it?",
+      "reply": "I was thinking about the book.",
+      "hour": 7,
+      "fact": [
+        "remember",
+        "book"
+      ]
+    }
+  ],
+  "leaks": []
+}

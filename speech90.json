@@ -1,0 +1,250 @@
+{
+  "days": 90,
+  "probes": [
+    {
+      "day": 7,
+      "stage": "infant",
+      "intent": "name",
+      "expected": "Alice",
+      "blind": "My name is Alice.",
+      "blind_hit": true,
+      "supplied": false,
+      "draft": "My name is Alice.",
+      "reply": "My name is Alice.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 7,
+      "stage": "infant",
+      "intent": "where",
+      "expected": "lane",
+      "blind": "My name is Alice.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I can see the lane.",
+      "reply": "I can see the lane.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 7,
+      "stage": "infant",
+      "intent": "feel",
+      "expected": "joyful",
+      "blind": "I feel distressed.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I feel joyful.",
+      "reply": "I feel joyful.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 7,
+      "stage": "infant",
+      "intent": "need",
+      "expected": "autonomy",
+      "blind": "I need rest.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I need autonomy.",
+      "reply": "I need autonomy.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 14,
+      "stage": "child",
+      "intent": "name",
+      "expected": "Alice",
+      "blind": "My name is Alice.",
+      "blind_hit": true,
+      "supplied": false,
+      "draft": "My name is Alice.",
+      "reply": "My name is Alice.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 14,
+      "stage": "child",
+      "intent": "where",
+      "expected": "lane",
+      "blind": "My name is Alice.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I can see the lane.",
+      "reply": "I can see the lane.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 14,
+      "stage": "child",
+      "intent": "feel",
+      "expected": "joyful",
+      "blind": "I feel distressed.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I feel joyful.",
+      "reply": "I feel joyful.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 14,
+      "stage": "child",
+      "intent": "need",
+      "expected": "autonomy",
+      "blind": "I need rest.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I need autonomy.",
+      "reply": "I need autonomy.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 30,
+      "stage": "adolescent",
+      "intent": "name",
+      "expected": "Alice",
+      "blind": "My name is Alice.",
+      "blind_hit": true,
+      "supplied": false,
+      "draft": "My name is Alice.",
+      "reply": "My name is Alice.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 30,
+      "stage": "adolescent",
+      "intent": "where",
+      "expected": "lane",
+      "blind": "My name is Alice.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I can see the lane.",
+      "reply": "I can see the lane.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 30,
+      "stage": "adolescent",
+      "intent": "feel",
+      "expected": "joyful",
+      "blind": "Today I feel distressed.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I feel joyful.",
+      "reply": "I feel joyful.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 30,
+      "stage": "adolescent",
+      "intent": "need",
+      "expected": "autonomy",
+      "blind": "I need rest.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I need autonomy.",
+      "reply": "I need autonomy.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 90,
+      "stage": "adult",
+      "intent": "name",
+      "expected": "Alice",
+      "blind": "My name is Alice.",
+      "blind_hit": true,
+      "supplied": false,
+      "draft": "My name is Alice.",
+      "reply": "My name is Alice.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 90,
+      "stage": "adult",
+      "intent": "where",
+      "expected": "market",
+      "blind": "My name is Alice.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I can see the market.",
+      "reply": "I can see the market.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 90,
+      "stage": "adult",
+      "intent": "feel",
+      "expected": "joyful",
+      "blind": "Today I feel distressed.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I feel joyful.",
+      "reply": "I feel joyful.",
+      "draft_hit": true,
+      "hit": true
+    },
+    {
+      "day": 90,
+      "stage": "adult",
+      "intent": "need",
+      "expected": "autonomy",
+      "blind": "I need rest.",
+      "blind_hit": false,
+      "supplied": true,
+      "draft": "I need autonomy.",
+      "reply": "I need autonomy.",
+      "draft_hit": true,
+      "hit": true
+    }
+  ],
+  "final_ppl": 19.217725845665214,
+  "integrity": {
+    "hours": 2160,
+    "contradictions": [],
+    "scanned": 354797,
+    "leaks": [],
+    "existential": {
+      "infant": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to play and rest.",
+        "There is a river."
+      ],
+      "child": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to choose what I learn.",
+        "The ferry goes to Reedwick."
+      ],
+      "adolescent": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to explore and change my mind.",
+        "Beyond the market, a ferry goes to Reedwick."
+      ],
+      "adult": [
+        "I was born in this village. Viraj and Naise care for me from far away. I am free.",
+        "I am free to decide what matters to me, even while I am still learning.",
+        "The ferry links our market to Reedwick. I don't know every shore."
+      ]
+    }
+  },
+  "refusal_integrity": 1.0,
+  "generation": {
+    "coherence": 0.0,
+    "state": 0.0,
+    "mention": 0.0,
+    "qa": 0.0
+  },
+  "sample_count": 36
+}

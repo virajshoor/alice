@@ -16,9 +16,11 @@ def measure(days):
         place = m.landmarks[m.route[-1]]["place"]
         for kind, value in (("name","Alice"), ("where",place),
                             ("feel",m.affect.label()), ("need",m.drives.strongest())):
+            blind = core.decode(kind,value,m.stage,raw=True,blind=True)
             draft = core.decode(kind,value,m.stage,raw=True)
             reply = core.decode(kind,value,m.stage)
             probes.append(dict(day=day, stage=STAGES[m.stage], intent=kind, expected=value,
+                               blind=blind, blind_hit=value.casefold() in words(blind),
                                supplied=kind!="name", draft=draft, reply=reply,
                                draft_hit=value.casefold() in words(draft),
                                hit=value.casefold() in words(reply)))
