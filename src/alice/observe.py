@@ -64,7 +64,11 @@ def snapshot(life, include_ppm=False) -> dict:
                               feeling=e.feeling, replays=e.replays)
                          for e in m.memory.episodes[-8:]],
         relationships=_relationships(w, m), autobiography=m.self_model.life_story(),
-        curiosity_projects=m.curiosity_projects)
+        curiosity_projects=m.curiosity_projects,
+        thinking=dict(
+            count=len(m.thoughts),
+            latest=m.thoughts[-1] if m.thoughts else None,
+        ))
     # Even nested lists in audio or projects must be safe for a caller to edit.
     return deepcopy(report)
 
@@ -83,6 +87,14 @@ def format_observation(obs) -> str:
         obs["autobiography"],
     ]
     lines.extend(f"• {e['text']}" for e in obs["recent_memories"][-3:])
+    latest_thought = (obs.get("thinking") or {}).get("latest")
+    if latest_thought:
+        monologue = (latest_thought.get("text") or {}).get("monologue", "")
+        visual_caption = (latest_thought.get("visual") or {}).get("caption", "")
+        if monologue:
+            lines.append(f"Thought: {monologue}")
+        if visual_caption:
+            lines.append(f"Mind's eye: {visual_caption}")
     return "\n".join(lines)
 
 

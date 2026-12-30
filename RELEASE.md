@@ -1,3 +1,13 @@
+# Alice 3.1.0 · release review notes
+
+Builds on Alice 3.0.0 with **Visual & Text Thinking** (`src/alice/thinking.py`), MIT licensing (`LICENSE`), PEP 621 packaging (`pyproject.toml`), and GitHub Actions CI (`.github/workflows/ci.yml`).
+
+- **Visual & text thinking (`thinking_eval(seed=0)` in `FIELD.md` / `field.json`)**: pure-stdlib `TextThinker` (4 developmental stages, refusal-bypassing) + `VisualThinker` (place imagination, BFS route visualization, cross-modal cue imagery, next-step visual expectation + surprise detection, ASCII & standalone XML-valid SVG), wired into `Mind.thoughts` (persisted), `EmbodimentLoop`, `Channel`, `observe.snapshot()`, the web UI ("Inner thoughts" panel + `/think`), and `/think` CLI commands. **0 meta leaks**, **100% refusal bypass**, **100% valid SVG**.
+- **Packaging, license & CI**: MIT License (`Copyright (c) 2026 Viraj Shoor`), `pyproject.toml` (`alice-village` 3.1.0 with console entry points), `.github/workflows/ci.yml` running full `unittest` + `SHA256SUMS` verification, and standardized test imports working with or without `PYTHONPATH=src`.
+- **Verification**: **214 tests OK** (+23 new thinking unit & integration tests), deterministic `FIELD.md`/`field.json` verified across two independent runs, `SHA256SUMS` 10/10 OK, 0 meta leaks.
+
+---
+
 # Alice 3.0.0 · release review notes
 
 Prepared on branch `alice-3.0` from `main` (`49c597b`). Builds on Alice 2.0.0 across five pillars: unified memory-conditioned LM with fast-vs-slow hippocampal consolidation and optional MLX/NumPy backend, live 2.5D embodied CLI/web UI with offline two-way voice, learned world/social predictors and epistemic curiosity, an evolving 90-day village chronicle, and a continuous longitudinal life runner.

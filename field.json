@@ -749,6 +749,7 @@
       "season",
       "soundscape",
       "stage",
+      "thinking",
       "view"
     ],
     "voice_offline_fallback_ok": true
@@ -756,7 +757,7 @@
   "backend": {
     "active": "numpy",
     "mlx_available": false,
-    "numpy_version": "2.5.5",
+    "numpy_version": "2.6.0",
     "deterministic_fallback": "numpy"
   },
   "unified_lm": {
@@ -816,6 +817,139 @@
     "journal_entries": 7,
     "vocab_end": 20,
     "refusals": 0,
+    "leak_hits": 0
+  },
+  "thinking": {
+    "stages": [
+      {
+        "kind": "text",
+        "stage": 0,
+        "observation": "I wonder about rose.",
+        "recall": "",
+        "weighing": "",
+        "options": [],
+        "conclusion": "I'll look closer.",
+        "monologue": "I wonder about rose. I'll look closer.",
+        "bypassed": false
+      },
+      {
+        "kind": "text",
+        "stage": 1,
+        "observation": "I wonder about rose.",
+        "recall": "I remember a sunny morning.",
+        "weighing": "I feel calm. Because I want to look closer, I could look closer.",
+        "options": [],
+        "conclusion": "I'll look closer.",
+        "monologue": "I wonder about rose. I remember a sunny morning. I feel calm. Because I want to look closer, I could look closer. I'll look closer.",
+        "bypassed": false
+      },
+      {
+        "kind": "text",
+        "stage": 2,
+        "observation": "I wonder about rose.",
+        "recall": "I remember a sunny morning.",
+        "weighing": "I feel calm. Because I want to look closer, I could look closer. Should I look closer or wait a little?",
+        "options": [
+          "look closer",
+          "wait a little"
+        ],
+        "conclusion": "I'll look closer.",
+        "monologue": "I wonder about rose. I remember a sunny morning. I feel calm. Because I want to look closer, I could look closer. Should I look closer or wait a little? I'll look closer.",
+        "bypassed": false
+      },
+      {
+        "kind": "text",
+        "stage": 3,
+        "observation": "I wonder about rose.",
+        "recall": "I remember a sunny morning.",
+        "weighing": "I feel calm. Because I want to look closer, I could look closer. Should I look closer or wait a little? Things may have changed since then. If I can't look closer, I can still wait a little.",
+        "options": [
+          "look closer",
+          "wait a little"
+        ],
+        "conclusion": "I'll look closer.",
+        "monologue": "I wonder about rose. I remember a sunny morning. I feel calm. Because I want to look closer, I could look closer. Should I look closer or wait a little? Things may have changed since then. If I can't look closer, I can still wait a little. I'll look closer.",
+        "bypassed": false
+      }
+    ],
+    "bypassed": true,
+    "place": {
+      "kind": "visual",
+      "mode": "place",
+      "place": "garden",
+      "elements": [
+        "rose"
+      ],
+      "people": [],
+      "items": [
+        "rose"
+      ],
+      "lighting": "unknown",
+      "grounded": true,
+      "clarity": 0.65,
+      "caption": "I remember garden.",
+      "ascii": "garden\n   .  '  .\n  (   *   )\n   '  .  '\n  * rose",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 146\"><title>garden</title><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"#fff1d5\" /><path d=\"M12 36 Q160 39 308 35\" stroke=\"#bd7949\" fill=\"none\" /><text x=\"12\" y=\"26\" fill=\"#854225\" font-family=\"monospace\" xml:space=\"preserve\">garden</text><text x=\"12\" y=\"48\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   .  '  .</text><text x=\"12\" y=\"70\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  (   *   )</text><text x=\"12\" y=\"92\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   '  .  '</text><text x=\"12\" y=\"114\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  * rose</text></svg>"
+    },
+    "route": {
+      "kind": "visual",
+      "mode": "route",
+      "target": "garden",
+      "reachable": true,
+      "path": [
+        "0,0",
+        "1,0"
+      ],
+      "steps": 1,
+      "blocked_detours": [],
+      "caption": "I remember a way to garden in 1 steps.",
+      "landmarks_along_way": [
+        "room",
+        "garden"
+      ],
+      "ascii": "garden\nS X\nS start   X goal   # blocked",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 102\"><title>garden</title><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"#fff1d5\" /><path d=\"M12 36 Q160 39 308 35\" stroke=\"#bd7949\" fill=\"none\" /><text x=\"12\" y=\"26\" fill=\"#854225\" font-family=\"monospace\" xml:space=\"preserve\">garden</text><text x=\"12\" y=\"48\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">S X</text><text x=\"12\" y=\"70\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">S start   X goal   # blocked</text></svg>"
+    },
+    "cue": {
+      "kind": "visual",
+      "mode": "cue",
+      "place": "garden",
+      "elements": [
+        "rose"
+      ],
+      "people": [],
+      "items": [
+        "rose"
+      ],
+      "lighting": "unknown",
+      "grounded": true,
+      "clarity": 0.65,
+      "caption": "birds reminds me of garden.",
+      "ascii": "garden\n   .  '  .\n  (   *   )\n   '  .  '\n  * rose",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 146\"><title>garden</title><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"#fff1d5\" /><path d=\"M12 36 Q160 39 308 35\" stroke=\"#bd7949\" fill=\"none\" /><text x=\"12\" y=\"26\" fill=\"#854225\" font-family=\"monospace\" xml:space=\"preserve\">garden</text><text x=\"12\" y=\"48\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   .  '  .</text><text x=\"12\" y=\"70\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  (   *   )</text><text x=\"12\" y=\"92\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   '  .  '</text><text x=\"12\" y=\"114\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  * rose</text></svg>",
+      "cue": "birds",
+      "grounding_source": "bindings"
+    },
+    "preview": {
+      "kind": "visual",
+      "mode": "preview",
+      "action": "walk",
+      "expected_place": "garden",
+      "expected_entities": [
+        "rose"
+      ],
+      "known": true,
+      "focus_key": "1,0",
+      "caption": "I might see garden.",
+      "ascii": "garden\n   .  '  .\n  (   *   )\n   '  .  '\n  * rose",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 146\"><title>garden</title><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"#fff1d5\" /><path d=\"M12 36 Q160 39 308 35\" stroke=\"#bd7949\" fill=\"none\" /><text x=\"12\" y=\"26\" fill=\"#854225\" font-family=\"monospace\" xml:space=\"preserve\">garden</text><text x=\"12\" y=\"48\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   .  '  .</text><text x=\"12\" y=\"70\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  (   *   )</text><text x=\"12\" y=\"92\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">   '  .  '</text><text x=\"12\" y=\"114\" fill=\"#59412d\" font-family=\"monospace\" xml:space=\"preserve\">  * rose</text></svg>"
+    },
+    "comparison": {
+      "matched": true,
+      "surprises": [],
+      "summary": "It looked as I expected."
+    },
+    "svg_valid": true,
     "leak_hits": 0
   },
   "leaks": []

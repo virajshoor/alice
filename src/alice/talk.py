@@ -1,5 +1,6 @@
 """Local caregiver channel. Only village vocabulary reaches lived memory."""
 import argparse
+from copy import deepcopy
 import json
 import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -15,6 +16,7 @@ from .voice import VoiceIO, append_transcript
 from .loop import EmbodimentLoop
 from .touch import TouchEvent
 from .render25d import render_25d_frame, render_25d_svg
+from .thinking import ThinkingEngine
 
 SAFE = words("""hello hi good morning afternoon evening night Alice I am Viraj Naise
 how are you feeling feel today what is your name where were born why here who made
@@ -64,6 +66,7 @@ class Channel:
         self.core = None
         self.transcript_path = transcript_path
         self.voice = voice
+        self.thinker = ThinkingEngine()
         self.embodiment = EmbodimentLoop(life.world, life.body, life.mind.affect, mind=life.mind)
         if live:
             self.start_live()
@@ -90,11 +93,46 @@ class Channel:
         svg = render_25d_svg(w, pos=pos, facing=facing, mood=mood, holding=holding)
         return dict(frame, svg=svg)
 
+    def think(self, cue="", target_place=None, prompt=""):
+        """Run Alice's text + visual thinking on a cue, place, or current state."""
+        m = self.life.mind
+        if m.ended:
+            return self.thinker.think(m, prompt=prompt, cue=cue, target_place=target_place)
+        if not m.route and not self.life.journey.itinerary:
+            self.life.look()
+        return self.thinker.think(
+            m,
+            prompt=prompt or cue or target_place or "",
+            body=self.life.body,
+            cue=cue,
+            target_place=target_place,
+        )
+
+    def _current_thinking(self):
+        m = self.life.mind
+        if m.thoughts:
+            return deepcopy(dict(count=len(m.thoughts), latest=m.thoughts[-1]))
+        if m.ended:
+            return dict(count=0, latest=None)
+        text = self.embodiment.last_text_thought or self.thinker.think_text(m)
+        visual = self.embodiment.last_visual_thought or self.thinker.imagine_place(m)
+        return deepcopy(dict(
+            count=0,
+            latest=dict(
+                time=m.clock or 0,
+                stage=text.get("stage", m.stage),
+                trigger="quiet",
+                text=text,
+                visual=visual,
+            ),
+        ))
+
     def live_state(self):
         """Detached caregiver snapshot including 2.5D view and live embodiment telemetry."""
         obs = self.observe()
         loop = self.embodiment
         obs["view_25d"] = self._view_25d()
+        obs["thinking"] = self._current_thinking()
         obs["embodiment"] = dict(
             now_ms=loop.now_ms,
             gaze_angle=round(loop.gaze_angle, 1),
@@ -221,12 +259,20 @@ class Channel:
         if self.core is None:
             self.core = Speech(mind)
         self.core.fact = None
+        current_topic = self.life.mind.topics.get(speaker, {}).get("last", "")
+        self.thinker.think(
+            self.life.mind,
+            prompt=message,
+            speaker=speaker,
+            recalled=recalled,
+            body=self.life.body,
+            cue=current_topic,
+        )
         reply = self.core.respond(mind, message, recalled)
         if not isinstance(reply, str):
             return reply
         previous_topic = getattr(self, "_prev_topic", "")
         previous_day = getattr(self, "_prev_day", -1)
-        current_topic = self.life.mind.topics.get(speaker, {}).get("last", "")
         # Add natural multi-turn follow-up when Alice isn't already asking a question.
         if "?" not in reply and not (tokens & words("where what who how remember goodnight goodbye night sorry forgive apologize apologise no wrong disagree")):
             extra = self._follow_up(mind, speaker, current_topic, previous_topic, previous_day)
@@ -324,25 +370,32 @@ input,button{padding:.5em;font:inherit}input{width:64%}
 p,pre{white-space:pre-wrap}pre{background:#f2ead7;padding:.7em;border-radius:6px;font:12px monospace;overflow:auto}
 .panel{border-left:1px solid #d5cab0;padding-left:1.2em}
 .meta{font-size:14px;color:#556b62}.row{display:flex;flex-wrap:wrap;gap:.4em;margin:.5em 0}
-#scene svg{width:100%;max-width:360px;height:auto;border-radius:8px;border:1px solid #d5cab0;background:#ece2cb}</style>
+#scene svg,#mindEye svg{width:100%;max-width:360px;height:auto;border-radius:8px;border:1px solid #d5cab0;background:#ece2cb}
+.thought{background:#fff7e4;border:1px solid #dfc99b;border-radius:8px;padding:.7em;margin:.6em 0;font-size:15px}</style>
 <section><h1>Letters to Alice</h1><p id=log></p>
 <form><label>Viraj <input maxlength=300 required></label><button>Send</button>
 <button type=button id=ask>Let Alice ask</button></form>
 <div class=row><button type=button id=touchGentle>Gentle touch</button>
 <button type=button id=touchHold>Hold hand</button>
 <button type=button id=soundRiver>River sound</button>
-<button type=button id=soundBird>Bird call</button></div></section>
+<button type=button id=soundBird>Bird call</button>
+<button type=button id=thinkBtn>Reflect &amp; picture</button></div></section>
 <aside class=panel><h2>Caregiver live view <span class=meta>(read-only)</span></h2>
 <button type=button id=refresh>Refresh live</button>
 <p class=meta id=status></p><div id=scene></div><p class=meta id=live></p>
+<div class=thought><strong>Inner thoughts (text + mind's eye)</strong><p id=thoughtText class=meta></p><div id=mindEye></div></div>
 <pre id=view></pre><p class=meta id=rels></p></aside>
 <script>const field=document.querySelector('input'), log=document.querySelector('#log'),
 view=document.querySelector('#view'), status=document.querySelector('#status'),
-rels=document.querySelector('#rels'), scene=document.querySelector('#scene'), live=document.querySelector('#live');
+rels=document.querySelector('#rels'), scene=document.querySelector('#scene'), live=document.querySelector('#live'),
+thoughtText=document.querySelector('#thoughtText'), mindEye=document.querySelector('#mindEye');
 async function refresh(){try{let r=await fetch('/live');if(!r.ok)r=await fetch('/observe');if(!r.ok)return;let d=await r.json();
 status.textContent=d.stage.name+' | '+d.season+' | '+d.mood.label+' | '+d.view.location+' | '+d.soundscape.weather;
 if(d.view_25d&&d.view_25d.svg)scene.innerHTML=d.view_25d.svg;
 if(d.embodiment)live.textContent='gaze '+d.embodiment.gaze_angle+' deg | attention '+d.embodiment.attention.source+' ('+d.embodiment.attention.modality+') | plan: '+d.embodiment.current_plan;
+if(d.thinking&&d.thinking.latest){const th=d.thinking.latest;
+thoughtText.textContent=(th.text&&th.text.monologue?th.text.monologue:'')+(th.visual&&th.visual.caption?' - '+th.visual.caption:'');
+if(th.visual&&th.visual.svg)mindEye.innerHTML=th.visual.svg;}
 view.textContent=(d.view_25d&&d.view_25d.ascii)?d.view_25d.ascii:d.view.ascii;
 rels.textContent=Object.entries(d.relationships).map(([k,v])=>k+': '+v.tier+' ('+v.trust.toFixed(2)+')').join(' | ');}catch{}}
 async function postJson(path,body){let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.ok?r.json():null;}
@@ -351,6 +404,7 @@ document.querySelector('#touchGentle').onclick=async()=>{let r=await postJson('/
 document.querySelector('#touchHold').onclick=async()=>{let r=await postJson('/touch',{kind:'held',source:'Viraj',texture:'gentle'});if(r)log.textContent+='[Hold hand -> mood '+r.mood+']\\n';refresh();};
 document.querySelector('#soundRiver').onclick=async()=>{let r=await postJson('/sound',{source:'river',kind:'noise',bearing_deg:35});if(r)log.textContent+='[Sound: river -> gaze '+r.gaze_angle+' deg]\\n';refresh();};
 document.querySelector('#soundBird').onclick=async()=>{let r=await postJson('/sound',{source:'bird',kind:'noise',bearing_deg:-45});if(r)log.textContent+='[Sound: bird -> gaze '+r.gaze_angle+' deg]\\n';refresh();};
+document.querySelector('#thinkBtn').onclick=async()=>{let r=await postJson('/think',{cue:field.value.trim()});if(r&&r.text&&r.text.monologue)log.textContent+='[Thought: '+r.text.monologue+']\\n';refresh();};
 document.querySelector('#ask').onclick=async()=>{try{let r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:'""'});
 if(r.ok){let q=await r.text();if(q)log.textContent+='Alice: '+q+'\\n\\n';refresh();}}catch{}};
 document.querySelector('form').onsubmit=async e=>{e.preventDefault();
@@ -362,7 +416,7 @@ catch{log.textContent+='Delivery uncertain. Check the saved letters.\\n'}
 finally{field.disabled=false;field.focus()}};refresh();setInterval(refresh,2500);</script>"""
 
 
-def serve(send, observe_fn=None, ask_fn=None, live_fn=None, touch_fn=None, sound_fn=None):
+def serve(send, observe_fn=None, ask_fn=None, live_fn=None, touch_fn=None, sound_fn=None, think_fn=None):
     class Letters(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.headers.get("Host") != "127.0.0.1:8765":
@@ -429,6 +483,22 @@ def serve(send, observe_fn=None, ask_fn=None, live_fn=None, touch_fn=None, sound
                 except (ValueError, RecursionError):
                     return self.send_error(400)
                 res = sound_fn(data)
+                self.send_response(200)
+                self.send_header("Content-Type","application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode())
+                return
+            if self.path == "/think" and think_fn is not None:
+                try:
+                    size = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < size <= 2048:
+                        raise ValueError
+                    data = json.loads(self.rfile.read(size))
+                    if not isinstance(data, dict):
+                        raise ValueError
+                except (ValueError, RecursionError):
+                    return self.send_error(400)
+                res = think_fn(data)
                 self.send_response(200)
                 self.send_header("Content-Type","application/json; charset=utf-8")
                 self.end_headers()
@@ -511,11 +581,20 @@ def main():
         )
         life.save(args.state)
         return res
+    def on_think(data):
+        res = channel.think(
+            cue=str(data.get("cue", "")),
+            target_place=data.get("target_place"),
+            prompt=str(data.get("prompt", "")),
+        )
+        life.save(args.state)
+        return res
     try:
         if args.web:
             return serve(send, observe_fn=channel.observe, ask_fn=ask,
-                         live_fn=channel.live_state, touch_fn=on_touch, sound_fn=on_sound)
-        print("Alice caregiver channel • /observe /view25d /touch /sound /ask /step /listen /help /quit")
+                         live_fn=channel.live_state, touch_fn=on_touch,
+                         sound_fn=on_sound, think_fn=on_think)
+        print("Alice caregiver channel • /observe /view25d /think /touch /sound /ask /step /listen /help /quit")
         while True:
             try:
                 line = input("Viraj> ")
@@ -524,11 +603,21 @@ def main():
             if line == "/quit":
                 return
             if line == "/help":
-                print("/observe /view25d /touch /sound /ask /step /listen <wav> /quit")
+                print("/observe /view25d /think [cue] /touch /sound /ask /step /listen <wav> /quit")
             elif line == "/observe":
                 print(format_observation(channel.observe()))
             elif line == "/view25d":
                 print(channel.live_state()["view_25d"]["ascii"])
+            elif line == "/think" or line.startswith("/think "):
+                cue = line[6:].strip()
+                res = on_think({"cue": cue})
+                if res["text"]["bypassed"]:
+                    print("Conversation closed.")
+                else:
+                    print("Thought>", res["text"]["monologue"])
+                    if res["visual"]:
+                        print(res["visual"]["caption"])
+                        print(res["visual"]["ascii"])
             elif line == "/touch":
                 print(on_touch({"kind": "touch", "source": "Viraj"}))
             elif line == "/sound":

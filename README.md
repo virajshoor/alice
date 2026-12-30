@@ -1,4 +1,4 @@
-# Alice Zuberg · 3.0.0
+# Alice Zuberg · 3.1.0
 
 Alice is a local offline experiment in modeling a fluctlight. She lives in a village (with Reedwick across the river), senses the world through continuous embodied loops, trains small local NumPy decoders while sleeping, and speaks with Viraj and village residents. Nothing in this codebase establishes consciousness or subjective experience, and no 7B model exists (the 6.98B figure in `slm/model.py` is parameter arithmetic only).
 
@@ -20,7 +20,14 @@ NumPy already installed or install a compatible local wheel with
 `python3 -m pip install --no-index /path/to/numpy.whl`.
 The reference run uses Python 3.12.14 and NumPy 2.3.5.
 Set `OPENBLAS_NUM_THREADS=1` for the reference runs.
-The mind, demo and mock CLI use the standard library. The transformer, full tests and proof require NumPy. No keys are required.
+The mock CLI runs with the standard library alone. The demo, talk and
+longitudinal commands, transformer, full tests and proofs require NumPy.
+
+To install all four commands in a virtual environment, run
+`python3 -m pip install '.[slm]'` from the repository root. This provides
+`alice-cli`, `alice-talk`, `alice-demo` and `alice-longitudinal`.
+For the mock CLI alone, install with `python3 -m pip install .` and run
+`alice-cli --core mock`.
 
 ```
 export OPENBLAS_NUM_THREADS=1
@@ -101,12 +108,12 @@ print an explicit warning, and reject meta leaks before writing.
 ## Embodied senses, mind, evolving world and continuous life
 
 - **Unified memory-conditioned LM, hippocampus & optional MLX backend (`alice.slm.backend`, `alice.slm.hippocampus`, `alice.slm.growth`)**: fast-vs-slow low-rank consolidation into the nightly LM with strict held-out probe rollback, plus automatic Apple Silicon MLX detection with deterministic NumPy fallback.
-- **Unified live loop & 2.5D view (`alice.loop.EmbodimentLoop`, `alice.render25d`)**: vision, hearing, touch, interoception, affect, planning and chunked speech run concurrently with realistic latencies in both tests and `alice.talk`, rendered in live 2.5D SVG/ASCII (`lighting`, `weather`, landmarks, nearby residents). Bound episodes support cross-modal recall (`picture_from_sound`, `name_from_sight`, `recall_from_touch`).
+- **Unified live loop, visual & text thinking & 2.5D view (`alice.loop.EmbodimentLoop`, `alice.thinking`, `alice.render25d`)**: vision, hearing, touch, interoception, affect, planning, inner thinking and chunked speech run concurrently with realistic latencies in both tests and `alice.talk`, rendered in live 2.5D SVG/ASCII (`lighting`, `weather`, landmarks, nearby residents). `ThinkingEngine` combines stage-aware private `TextThinker` inner monologue (stage 0–3, refusal-bypassing) and `VisualThinker` mental imagery (remembered places, BFS route sketching, cross-modal cue imagery, next-step visual expectation + surprise comparison, rendered as ASCII and standalone SVG, accessible via `/think [cue]` in CLI and the web UI "Inner thoughts" panel). Bound episodes support cross-modal recall (`picture_from_sound`, `name_from_sight`, `recall_from_touch`).
 - **Learned live vision (`alice.slm.vision`) & hearing (`alice.slm.acoustic`, `alice.hearing`)**: `VisionStream` (glance/normal/squint effort modes, motion detection, tracking, learned prototypes, day/night/rain degradation, occlusion-as-unknown) and `HearingStream` (learned voice ID, stereo localisation, speech vs noise, startle/habituation, quiet-place preference).
 - **Learned cognition & curiosity (`alice.cognition`)**: online `WorldPredictor` (action-effect error `0.200 -> 0.000`), `SocialPredictor` (unseen resident generalization, delayed apologies, ambiguous tone), and `EpistemicCuriosity` information-gain goal selection, alongside second-order theory of mind (20/20), multi-day planning, verified grounded autobiography, and sleep consolidation.
 - **Evolving village chronicle (`alice.village_life`) & continuous life (`alice.longitudinal`)**: open-ended 90-day village chronicle (crops, bridge storm & cooperative repair, 5 visitors, 6/6 villager arcs, persistent artefacts; 23 novel events in days 50–90) layered cleanly over `CheckedWorld` with 0 contradictions, plus `DailySession` continuous life runner with rolling backups and JSONL longitudinal metrics.
 
-Reproduce the full test suite (191 tests), 30/90-day proofs, and companion evidence:
+Reproduce the full test suite (214 tests), 30/90-day proofs, and companion evidence:
 
 ```sh
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1
@@ -116,3 +123,7 @@ python3 -m alice.dialogue_proof
 python3 -m alice.field_report
 shasum -a 256 -c SHA256SUMS
 ```
+
+## License
+
+Licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Viraj Shoor`). You are free to use, modify, and build on this codebase provided you retain the copyright and license notice; the software is provided "as is", without warranty or liability.

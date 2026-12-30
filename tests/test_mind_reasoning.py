@@ -1,8 +1,8 @@
 import json
 import unittest
 
-from alice import reasoning as r
-from alice.village import leaks
+from src.alice import reasoning as r
+from src.alice.village import leaks
 
 
 class Mind(unittest.TestCase):

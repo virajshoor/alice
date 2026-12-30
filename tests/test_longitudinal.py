@@ -4,9 +4,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from alice import longitudinal as module
-from alice.longitudinal import DailySession, longitudinal_eval, longitudinal_report
-from alice.village import leaks
+from src.alice import longitudinal as module
+from src.alice.longitudinal import DailySession, longitudinal_eval, longitudinal_report
+from src.alice.village import leaks
 
 
 class LongitudinalTests(unittest.TestCase):

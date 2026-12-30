@@ -46,12 +46,13 @@ scores separately and honestly.
 
 ## Alice 3.0 evaluations (Pillars 1-5)
 
-- **Array backend**: active=numpy (mlx_available=False, numpy=2.5.5, fallback=numpy).
+- **Array backend**: active=numpy (mlx_available=False, numpy=2.6.0, fallback=numpy).
 - **Unified memory-conditioned LM & hippocampus**: train loss 5.689 -> 1.350, probe loss 5.633 -> 4.589, free-gen QA 0% -> 100%, rollback_verified=True, leaks=0.
 - **2.5D first-person village view**: lighting=day, weather=sunless, svg_valid=True (1711 bytes), leaks=0.
 - **Learned cognition & curiosity**: world error 0.200 -> 0.000 (reduced=True), unseen_social_adapted=True, delayed_apology_handled=True, ambiguous_handled=True, curiosity_chose_novel=True, leaks=0.
 - **Evolving village chronicle (90d)**: 74 total events, days 1-40 novel=37, days 50-90 novel=23, bridge_repaired=True, crops_harvested=4, visitors_met=5, villager_arcs_completed=6/6, leaks=0.
 - **Continuous longitudinal session (7d + restart)**: continuous_after_restart=True, backups_kept=3, journal_entries=7, vocab_end=20, leaks=0.
+- **Visual & text thinking (`thinking.py`)**: stages=4/4, refusal_bypass=True, place_grounded=True, route_reachable=True (1 steps), cue_grounded=True, preview_matched=True, svg_valid=True, leaks=0.
 
 ## Field checks
 

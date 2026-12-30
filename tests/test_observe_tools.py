@@ -5,11 +5,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from alice import persistence, scene
-from alice.life import Life
-from alice.memory import Episode
-from alice.observe import admin_memory_edit, admin_rollback, format_observation, snapshot
-from alice.world import NAMES
+from src.alice import persistence, scene
+from src.alice.life import Life
+from src.alice.memory import Episode
+from src.alice.observe import admin_memory_edit, admin_rollback, format_observation, snapshot
+from src.alice.world import NAMES
 
 
 def serialized(life):

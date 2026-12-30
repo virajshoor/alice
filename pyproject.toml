@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alice-village"
+version = "3.1.0"
+description = "Alice Zuberg: deterministic offline village simulation and local small-LM experiment"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Viraj Shoor"}]
+
+[project.optional-dependencies]
+slm = ["numpy>=2.0"]
+
+[project.scripts]
+alice-cli = "alice.cli:main"
+alice-talk = "alice.talk:main"
+alice-demo = "alice.demo:main"
+alice-longitudinal = "alice.longitudinal:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["alice", "alice.*"]

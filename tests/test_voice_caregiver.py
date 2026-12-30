@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from alice.voice import (
+from src.alice.voice import (
     VoiceIO, append_transcript, detect_voice_tools, format_transcript, load_transcript,
 )
 
@@ -22,7 +22,7 @@ class VoiceTests(unittest.TestCase):
         stt = ["whisper-cli", "vosk-transcriber", "rec", "arecord"]
         for index in range(4):
             paths = {name: "/bin/" + name for name in tts[index:] + stt[index:]}
-            with self.subTest(index=index), patch("alice.voice.shutil.which", paths.get):
+            with self.subTest(index=index), patch("src.alice.voice.shutil.which", paths.get):
                 self.assertEqual(detect_voice_tools(), dict(
                     tts=paths[tts[index]], stt=paths[stt[index]],
                     tts_available=True, stt_available=True,

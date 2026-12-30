@@ -1,2 +1,17 @@
 __pycache__/
 alice_state.json*
+alice_life.json*
+letters.jsonl
+.venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+.pytest_cache/
+*.pyc
+alice.json*
+alice.journal.jsonl
+alice_backups/
+alice_life.journal.jsonl
+alice_life_backups/
+uv.lock

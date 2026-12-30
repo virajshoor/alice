@@ -1,5 +1,17 @@
 # Alice
 
+## 3.1.0
+
+### Visual & text thinking (`src/alice/thinking.py`)
+- Added pure-stdlib `TextThinker` (stage-aware 0–3 inner monologue weighing affect, drives, goals, memory, and social state while honoring refusal bypass when `mind.ended` is set) and `VisualThinker` (remembered place sketches, BFS route visualization avoiding obstacles, cross-modal cue imagery from bindings/encounters/landmarks, next-view prediction, and visual expectation vs observation surprise comparison — all rendered as ASCII and standalone XML-valid SVG).
+- Added unified `ThinkingEngine` with bounded thought history persisted on `Mind.thoughts` (max 64) and deterministic `thinking_eval(seed=0)` wired into `src/alice/field_report.py`.
+- Wired thinking into `EmbodimentLoop` (`"thinking": 120ms` tick), `Channel` (`respond()`, `think()`, `live_state()`), the web UI ("Inner thoughts (text + mind's eye)" panel + `/think` endpoint + "Reflect & picture" button), read-only `observe.snapshot()` / `format_observation()`, and the CLI (`/think [cue]` in both `alice.cli` and `alice.talk`).
+
+### Public release polish, licensing & CI
+- Added MIT [LICENSE](LICENSE) (`Copyright (c) 2026 Viraj Shoor`) permitting derivative works with attribution and no warranty/liability.
+- Added PEP 621 [pyproject.toml](pyproject.toml) (`alice-village` 3.1.0, optional `slm` extra for NumPy, console scripts `alice-cli`, `alice-talk`, `alice-demo`, `alice-longitudinal`), GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)), and expanded `.gitignore`.
+- Standardized test imports so `python3 -m unittest discover tests` passes cleanly both with and without `PYTHONPATH=src`.
+
 ## 3.0.0
 
 ### Pillar 1 — Unified memory-conditioned LM, hippocampus & optional MLX backend
