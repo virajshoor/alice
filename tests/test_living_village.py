@@ -2,8 +2,8 @@ import json
 import unittest
 from dataclasses import asdict
 
-from alice.audit import Audit, CheckedWorld
-from alice.world import FESTIVALS, JOBS, NAMES, World, routine
+from src.alice.audit import Audit, CheckedWorld
+from src.alice.world import FESTIVALS, JOBS, NAMES, World, routine
 
 
 class LivingVillage(unittest.TestCase):

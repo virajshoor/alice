@@ -7,6 +7,7 @@ import time as _time
 from .body import Body, DIRECTIONS
 from .affect import Affect
 from .touch import TouchEvent, TouchSense
+from .thinking import ThinkingEngine
 
 # Realistic per-modality scheduling latencies in milliseconds.
 LATENCIES_MS = {
@@ -16,6 +17,7 @@ LATENCIES_MS = {
     "vision": 60,
     "interoception": 80,
     "planning": 100,
+    "thinking": 120,
 }
 
 
@@ -184,6 +186,9 @@ class EmbodimentLoop:
         self.last_sound: dict = {}
         self.last_touch: TouchEvent | None = None
         self.current_plan: str = "look around"
+        self.thinker = ThinkingEngine()
+        self.last_text_thought: dict = {}
+        self.last_visual_thought: dict = {}
 
         # Streaming speech state
         self._speech_chunks: list[str] = []
@@ -397,6 +402,27 @@ class EmbodimentLoop:
         self.attention["priority"] = round(max(0.0, self.attention["priority"] * 0.75), 3)
         self.trace.append({"time_ms": self.now_ms, "modality": "planning", "plan": self.current_plan})
 
+    def _run_thinking(self) -> None:
+        if self.mind is None or self.mind.ended:
+            return
+        cue = self.attention.get("source", "")
+        if cue in ("", "calm", "none"):
+            cue = self.last_sight[0] if self.last_sight else ""
+        text = self.thinker.think_text(self.mind, prompt=self.current_plan)
+        visual = (self.thinker.imagine_from_cue(self.mind, cue) if cue
+                  else self.thinker.imagine_next_view(self.mind, self.body))
+        if not visual.get("grounded", visual.get("known", False)):
+            visual = self.thinker.imagine_place(self.mind)
+        self.last_text_thought = text
+        self.last_visual_thought = visual
+        self.trace.append({
+            "time_ms": self.now_ms,
+            "modality": "thinking",
+            "monologue": text.get("monologue", ""),
+            "visual_mode": visual.get("mode", ""),
+            "visual_caption": visual.get("caption", ""),
+        })
+
     def _bind_now(self, words: str = "") -> dict:
         place = self.world.place((self.body.x, self.body.y))
         return self.memory.bind(
@@ -422,6 +448,7 @@ class EmbodimentLoop:
                 ("vision", self._run_vision),
                 ("interoception", self._run_interoception),
                 ("planning", self._run_planning),
+                ("thinking", self._run_thinking),
             )
             for name, fn in runners:
                 if self.now_ms >= self._next_due[name]:

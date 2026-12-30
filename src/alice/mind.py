@@ -50,6 +50,7 @@ class Mind:
     bindings: list = field(default_factory=list)
     replay_stats: dict = field(default_factory=dict)
     curiosity_projects: list = field(default_factory=list)
+    thoughts: list = field(default_factory=list)
 
     def revise(self, claim, value):
         if claim in self.observations and self.observations[claim] != value:

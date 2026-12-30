@@ -3,11 +3,11 @@ from unittest.mock import patch
 
 import numpy as np
 
-from alice.slm.backend import ArrayBackend, backend_info, detect_backend
-from alice.slm.hippocampus import Hippocampus, unified_lm_eval
-from alice.slm.model import Config, Model
-from alice.slm.tokenizer import BPE
-from alice.village import leaks
+from src.alice.slm.backend import ArrayBackend, backend_info, detect_backend
+from src.alice.slm.hippocampus import Hippocampus, unified_lm_eval
+from src.alice.slm.model import Config, Model
+from src.alice.slm.tokenizer import BPE
+from src.alice.village import leaks
 
 
 class BackendTests(unittest.TestCase):

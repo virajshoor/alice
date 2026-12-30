@@ -9,6 +9,7 @@ from .senses import render
 import json
 from .reflection import reflect
 from .observe import snapshot as observe_snapshot, format_observation, admin_rollback, admin_memory_edit
+from .thinking import ThinkingEngine
 from .voice import VoiceIO
 
 
@@ -52,10 +53,21 @@ def main() -> None:
             output.append(parts)
 
         if message == "/help":
-            show("/step /sleep /look /observe /body /map /snapshot /state /dream /journal "
+            show("/step /sleep /look /observe /think [cue] /body /map /snapshot /state /dream /journal "
                   "/why NAME CONTEXT /read TEXT /correct TEXT /suggest GOAL /quit")
         elif message == "/observe":
             show(format_observation(observe_snapshot(life)))
+        elif message == "/think" or message.startswith("/think "):
+            if life.mind.ended:
+                show("Conversation closed.")
+            else:
+                cue = message[6:].strip()
+                if not life.mind.route and not life.journey.itinerary:
+                    life.look()
+                thought = ThinkingEngine().think(life.mind, prompt=cue, body=life.body, cue=cue)
+                show("Thought:", thought["text"]["monologue"])
+                if thought["visual"]:
+                    show(thought["visual"]["caption"] + "\n" + thought["visual"]["ascii"])
         elif message == "/look":
             view = life.look()
             show(render(view) if "seen" in view else view)

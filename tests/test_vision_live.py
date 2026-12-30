@@ -3,11 +3,11 @@ import unittest
 
 import numpy as np
 
-from alice import scene
-from alice.slm.vision import (EFFORT_MODES, VisionStream, VisualLearner,
+from src.alice import scene
+from src.alice.slm.vision import (EFFORT_MODES, VisionStream, VisualLearner,
                               degrade_frame, evaluate_vision, extract_regions,
                               region_ground_truth)
-from alice.world import World
+from src.alice.world import World
 
 
 class LiveVision(unittest.TestCase):

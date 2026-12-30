@@ -3,9 +3,9 @@ import inspect
 import json
 import unittest
 
-from alice import cognition
-from alice.cognition import EpistemicCuriosity, SocialPredictor, WorldPredictor, unscripted_eval
-from alice.village import leaks
+from src.alice import cognition
+from src.alice.cognition import EpistemicCuriosity, SocialPredictor, WorldPredictor, unscripted_eval
+from src.alice.village import leaks
 
 
 class LearnedCognitionTests(unittest.TestCase):

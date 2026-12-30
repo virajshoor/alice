@@ -6,14 +6,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from alice.audit import Audit, CheckedWorld
-from alice.cognition import unscripted_eval
-from alice.life import Life
-from alice.slm.backend import ArrayBackend, backend_info
-from alice.slm.hippocampus import unified_lm_eval
-from alice.talk import Channel
-from alice.village import leaks
-from alice.village_life import novelty_eval
+from src.alice.audit import Audit, CheckedWorld
+from src.alice.cognition import unscripted_eval
+from src.alice.life import Life
+from src.alice.slm.backend import ArrayBackend, backend_info
+from src.alice.slm.hippocampus import unified_lm_eval
+from src.alice.talk import Channel
+from src.alice.village import leaks
+from src.alice.village_life import novelty_eval
 
 
 class TestAlice3(unittest.TestCase):

@@ -3,9 +3,9 @@ import inspect
 import json
 import unittest
 
-from alice import village_life
-from alice.village import leaks
-from alice.village_life import VillageChronicle, novelty_eval
+from src.alice import village_life
+from src.alice.village import leaks
+from src.alice.village_life import VillageChronicle, novelty_eval
 
 
 class EvolvingWorldTests(unittest.TestCase):

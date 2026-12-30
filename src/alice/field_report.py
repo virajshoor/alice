@@ -21,6 +21,7 @@ from .render25d import render_25d_frame, render_25d_svg
 from .cognition import unscripted_eval
 from .village_life import novelty_eval
 from .longitudinal import longitudinal_eval
+from .thinking import thinking_eval
 
 
 def senses():
@@ -157,6 +158,7 @@ def main():
     result["cognition"] = unscripted_eval(seed=0)
     result["evolving_world"] = novelty_eval(days=90)
     result["longitudinal"] = longitudinal_eval(days=7)
+    result["thinking"] = thinking_eval(seed=0)
     alice_facing = (json.dumps(result["transcript"] + c.life.mind.encounters) + " "
                     + result["consolidation"]["dream"] + " "
                     + result["embodiment"]["spoken_sample"] + " "
@@ -167,6 +169,8 @@ def main():
     assert result["cognition"]["leak_hits"] == 0
     assert result["evolving_world"]["leak_hits"] == 0
     assert result["longitudinal"]["leak_hits"] == 0
+    assert result["thinking"]["leak_hits"] == 0
+    assert result["thinking"]["svg_valid"] and result["thinking"]["bypassed"]
     Path("field.json").write_text(json.dumps(result,indent=2)+"\n")
 
     s30 = json.loads(Path("speech30.json").read_text())
@@ -270,6 +274,14 @@ def main():
         f"backups_kept={result['longitudinal']['backups_kept']}, "
         f"journal_entries={result['longitudinal']['journal_entries']}, "
         f"vocab_end={result['longitudinal']['vocab_end']}, leaks={result['longitudinal']['leak_hits']}.",
+        f"- **Visual & text thinking (`thinking.py`)**: "
+        f"stages={len(result['thinking']['stages'])}/4, "
+        f"refusal_bypass={result['thinking']['bypassed']}, "
+        f"place_grounded={result['thinking']['place']['grounded']}, "
+        f"route_reachable={result['thinking']['route']['reachable']} ({result['thinking']['route']['steps']} steps), "
+        f"cue_grounded={result['thinking']['cue']['grounded']}, "
+        f"preview_matched={result['thinking']['comparison']['matched']}, "
+        f"svg_valid={result['thinking']['svg_valid']}, leaks={result['thinking']['leak_hits']}.",
         "", "## Field checks", "",
         f"Market recognised at {result['angles']} degrees. A wall and night each hid it.",
         f"The shortcut took {len(result['shortcut'])-1} steps. Blocking the bridge restored the {len(result['detour'])-1}-step ford route.",
